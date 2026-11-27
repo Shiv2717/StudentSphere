@@ -29,21 +29,35 @@
     <main class="shell">
       <p id="status" role="status">Loading your workspace…</p>
       <div hidden id="guest">
-        <section class="hero">
-          <p class="eyebrow">StudentSphere</p>
-          <h1>Your student workspace</h1>
-          <p>Set a skill goal, log your projects, and build a résumé from the work you have done.</p>
-          <a class="action" href="login.html">Sign in to your workspace</a>
+        <section class="hero hero-cover">
+          <div class="hero-copy">
+            <h1>Your student <em>workspace.</em></h1>
+            <p>Set a skill goal, log your projects, and build a résumé from the work you have done.</p>
+            <a class="action" href="login.html">Sign in to your workspace</a>
+          </div>
+          <img class="hero-art" src="assets/campus-studio.webp" alt="" fetchpriority="high">
         </section>
-        <p>
-          <a href="notes.html">Browse campus notes</a>
-          ·
-          <a href="Post.html">Visit community</a>
-        </p>
+        <section class="campus-tools">
+          <h2>Explore campus</h2>
+          <div class="tool-grid">
+            <a class="tool-card tool-notes" href="notes.html">
+              <span class="tool-icon" aria-hidden="true"><i></i></span>
+              <h3>Campus notes</h3><p>Browse course notes by year, semester, and department.</p>
+            </a>
+            <a class="tool-card tool-community" href="Post.html">
+              <span class="tool-icon" aria-hidden="true"><i></i></span>
+              <h3>Community board</h3><p>Find teammates, ask for help, and share your latest project.</p>
+            </a>
+            <a class="tool-card tool-resume" href="resume-builder.html">
+              <span class="tool-icon" aria-hidden="true"><i></i></span>
+              <h3>Résumé builder</h3><p>Choose a template, edit your experience, and export a PDF.</p>
+            </a>
+          </div>
+        </section>
       </div>
       <div id="workspace" hidden>
-        <section class="hero">
-          <p class="eyebrow">Student workspace</p>
+        <section class="hero hero-cover">
+          <div class="hero-copy"><p class="eyebrow">Student workspace</p>
           <h1 id="headline">Your dashboard</h1>
           <div class="metrics">
             <span>
@@ -58,7 +72,8 @@
               </strong>
               logged projects
             </span>
-          </div>
+          </div></div>
+          <img class="hero-art" src="assets/campus-studio.webp" alt="">
         </section>
         <div class="grid">
           <section class="card">

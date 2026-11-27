@@ -158,6 +158,7 @@ function render() {
     const avatar = byId('avatar');
     avatar.hidden = !profile.photo;
     if (profile.photo) avatar.src = profile.photo;
+    byId('profile-headline').textContent = profile.headline || '';
     byId('bio').textContent = profile.about || '';
     fillList('featured',projects.filter(p => p.onProfile),projectRow,'Choose “Show on profile” on a logged project to feature it here.');
   }

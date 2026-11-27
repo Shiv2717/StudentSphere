@@ -3,17 +3,20 @@
 <head><link rel="stylesheet" href="workspace.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>🗨️ ChatRoom 💬</title>
-  <link rel="stylesheet" href="chat.css" />
-<script defer src="shell.js"></script><style>body{height:auto;min-height:100vh;display:block} .screen.active{margin:2rem auto} .masthead{background:var(--paper)}</style></head>
-<body><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
+  <title>Campus chat · StudentSphere</title>
+<script defer src="shell.js"></script>
+  <link rel="stylesheet" href="supporting.css">
+</head>
+<body class="studio-chat"><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html" aria-current="page">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
     
   <p id="chat-status" role="status"></p><!-- Join ChatRoom -->
   <div class="screen join-screen active" id="join-screen">
+    <div class="chat-art" aria-hidden="true"><i></i><i></i></div>
     <div class="form">
-      <h2>Join ChatRoom</h2><p id="chat-login" hidden><a href="login.html">Sign in to join chat</a></p>
+      <h1>Campus chat</h1><p id="chat-login" hidden><a class="action" href="login.html">Sign in to join chat</a></p>
+      <div id="chat-entry" hidden><label for="username">Chat name</label>
       <input type="text" id="username" placeholder="Enter your username" />
-      <button id="join-btn" disabled>Join</button>
+      <button id="join-btn" disabled>Join</button></div>
     </div>
   </div>
 
@@ -21,13 +24,13 @@
   <div class="screen chat-screen" id="chat-screen">
     <div class="header">
 
-      <h2>ChatRoom</h2>
+      <h1>Campus chat</h1>
 
       <button id="exit-btn">Exit</button>
     </div>
     <div class="messages" id="messages"></div>
     <div class="input-box">
-      <input type="text" maxlength="3000" id="message-input" placeholder="Type a message..." />
+      <input type="text" maxlength="3000" id="message-input" aria-label="Message" placeholder="Type a message..." />
       <button id="send-btn">Send</button>
     </div>
   </div>
@@ -54,6 +57,7 @@
       if (participant && participant.parent.key !== user?.uid) { location.reload(); return; }
       joinBtn.disabled = !user || user.isAnonymous;
       document.getElementById('chat-login').hidden = !joinBtn.disabled;
+      document.getElementById('chat-entry').hidden = joinBtn.disabled;
     });
     joinBtn.onclick = async () => {
       const user = accountAuth.currentUser;

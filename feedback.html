@@ -4,132 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>StudentSphere - Feedback</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet"/>
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: linear-gradient(135deg, #010202, #203a43, #7696a4);
-      color: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-      flex-direction: column;
-    }
-
-    .feedback-header {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 10;
-    }
-
-    .feedback-container {
-      background-color: rgba(255, 255, 255, 0.05);
-      border-radius: 20px;
-      padding: 30px;
-      width: 100%;
-      max-width: 500px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-    }
-
-    .feedback-container h2 {
-      text-align: center;
-      margin-bottom: 20px;
-      font-size: 28px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      outline: none;
-      font-size: 16px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-
-    .form-group textarea {
-      resize: vertical;
-      min-height: 100px;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      background-color: #00c9a7;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color 0.3s ease;
-    }
-
-    .submit-btn:hover {
-      background-color: #00b38f;
-    }
-
-    .message {
-      text-align: center;
-      margin-top: 15px;
-      font-size: 16px;
-      display: none;
-    }
-
-    .message.success {
-      color: #4caf50;
-    }
-
-    .message.error {
-      color: #f44336;
-    }
-
-    .back-button {
-      background-color: var(--highlight);
-      color: #fff;
-      border: none;
-      border-radius: 5px;
-      padding: 8px 12px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background-color 0.3s ease, transform 0.2s ease;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    }
-
-    .back-button:hover {
-      background-color: var(--highlight-hover);
-      transform: scale(1.05);
-    }
-  </style>
-<script defer src="shell.js"></script><style>body{justify-content:flex-start;padding:0}.masthead{width:100%;background:var(--paper)}.feedback-container{margin:2rem auto}</style></head>
-<body><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
-  <header class="feedback-header">
-    <button class="back-button" onclick="window.location.href='index.html'">← Back</button>
-  </header>
-  <div class="feedback-container">
-    <h2>Send Us Your Feedback</h2>
+  <script defer src="shell.js"></script>
+  <link rel="stylesheet" href="supporting.css">
+</head>
+<body class="studio-feedback"><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
+  <main class="feedback-container">
+    <h1>Send feedback</h1>
     <form id="feedbackForm">
       <div class="form-group">
         <label for="name">Your Name *</label>
@@ -146,7 +26,7 @@
       <button type="submit" class="submit-btn">Submit Feedback</button>
       <div class="message" id="formMessage"></div>
     </form>
-  </div>
+  </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>

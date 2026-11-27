@@ -12,26 +12,27 @@
     <script defer src="account.js"></script>
     <script defer src="shell.js"></script>
   </head>
-  <body>
+  <body data-page="community">
     <header class="masthead">
       <div class="shell">
         <a class="brand" href="index.html">StudentSphere</a>
         <nav class="links" aria-label="Main">
           <a href="index.html">Home</a>
           <a href="skill-tracker.html">My work</a>
-          <a href="Post.html">Community</a>
+          <a href="Post.html" aria-current="page">Community</a>
           <a href="profile.html">Profile</a>
           <button type="button" data-theme-button>Dark mode</button>
         </nav>
       </div>
     </header>
     <main class="shell">
-      <section class="hero">
-        <p class="eyebrow">Campus community</p>
+      <section class="hero hero-cover">
+          <div class="hero-copy"><p class="eyebrow">Campus community</p>
         <h1>Community board</h1>
         <p>Ask for help, meet a collaborator, or share something you have built.</p>
-        <a class="action" href="chat.html">Open chatroom</a>
-      </section>
+        <a class="action" href="chat.html">Open chatroom</a></div>
+          <img class="hero-art" src="assets/campus-studio.webp" alt="">
+        </section>
       <div class="grid">
         <section class="card">
           <h2>Write a post</h2>
