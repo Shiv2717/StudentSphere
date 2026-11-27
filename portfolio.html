@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Portfolio · StudentSphere</title>
+    <link rel="stylesheet" href="workspace.css">
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="account.js"></script>
+    <script defer src="shell.js"></script>
+    <script defer src="portfolio.js"></script>
+  </head>
+  <body data-page="public-portfolio">
+    <header class="masthead">
+      <div class="shell">
+        <a class="brand" href="index.html">StudentSphere</a>
+        <nav class="links" aria-label="Main">
+          <a href="index.html">Home</a>
+          <a href="skill-tracker.html">My work</a>
+          <a href="Post.html">Community</a>
+          <a href="profile.html">Profile</a>
+          <button type="button" data-theme-button>Dark mode</button>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero"><h1>Student portfolio</h1></section>
+      <section class="card" id="public-portfolio" aria-live="polite">Loading portfolio…</section>
+    </main>
+  </body>
+</html>

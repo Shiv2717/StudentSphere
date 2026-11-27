@@ -5,6 +5,7 @@ let student;
 let account;
 let goals = [];
 let projects = [];
+let calendarEvents = [];
 let profile = {};
 
 function element(tag, text, className) {
@@ -65,9 +66,57 @@ function projectRow(project) {
       field.append(input, document.createTextNode(' ' + label));
       controls.append(field);
     }
+    const edit = element('button','Edit project');
+    edit.type = 'button';
+    edit.onclick = () => openProjectEditor(project);
+    controls.append(edit);
+    if (project.milestones?.length) {
+      const timeline = element('ul','');
+      for (const step of project.milestones) timeline.append(element('li',step.date + ' · ' + step.text));
+      details.append(element('h4','Milestones'),timeline);
+    }
     row.append(controls);
   }
   return row;
+}
+
+function openProjectEditor(project) {
+  const dialog = byId('edit-project');
+  const form = byId('edit-project-form');
+  const fields = form.elements;
+  const initial = {
+    title:project.title, reflection:project.reflection, url:project.url || '',
+    summary:project.summary || '', tags:(project.tags || []).join(', ')
+  };
+  for (const [key,value] of Object.entries(initial)) fields[key].value = value;
+  fields.milestone.value = '';
+  const status = byId('edit-status');
+  status.textContent = '';
+  byId('close-editor').onclick = () => dialog.close();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const save = form.querySelector('[type=submit]');
+    save.disabled = true;
+    try {
+      const changes = {};
+      for (const [key,previous] of Object.entries(initial)) {
+        const value = fields[key].value.trim();
+        if (value !== previous) changes[key] = value;
+      }
+      if (!fields.title.value.trim() || !fields.reflection.value.trim()) throw Error('Enter a title and reflection.');
+      if (changes.url && !/^https?:\/\//i.test(changes.url)) throw Error('Use an HTTP or HTTPS link.');
+      if ('tags' in changes) changes.tags = [...new Set(changes.tags.split(',').map(tag => tag.trim().toLowerCase()).filter(Boolean))];
+      const text = fields.milestone.value.trim();
+      if (text) changes.milestones = firebase.firestore.FieldValue.arrayUnion({
+        id:crypto.randomUUID(),date:new Date().toLocaleDateString('en-CA'),text
+      });
+      if (Object.keys(changes).length) await student.collection('projects').doc(project.id).update(changes);
+      dialog.close();
+      statusLine.textContent = 'Project updated.';
+    } catch (error) { status.textContent = error.message; }
+    finally { save.disabled = false; }
+  };
+  dialog.showModal();
 }
 
 function render() {
@@ -83,10 +132,10 @@ function render() {
     fillList('recent', projects.slice(0,1), projectRow, 'Your latest project will appear here.');
     const today = new Date();
     today.setHours(0,0,0,0);
-    const upcoming = JSON.parse(localStorage.getItem('events:' + account.uid) || '[]')
+    const upcoming = calendarEvents
       .filter(event => new Date(event.date + 'T00:00:00') >= today)
       .sort((a,b) => a.date.localeCompare(b.date));
-    byId('event').textContent = upcoming.length ? upcoming[0].date + ' · ' + upcoming[0].title : 'No upcoming events on this device.';
+    byId('event').textContent = upcoming.length ? upcoming[0].date + ' · ' + upcoming[0].title : 'No upcoming events.';
   } else if (page === 'work') {
     const select = byId('related-goal');
     const selected = select.value;
@@ -104,6 +153,7 @@ function render() {
     }, 'Your first goal starts here.');
     fillList('history', projects, projectRow, 'Log a project to start your history.');
   } else if (page === 'profile') {
+    renderPortfolioSettings();
     byId('display-name').textContent = profile.name || account.displayName || 'Your profile';
     const avatar = byId('avatar');
     avatar.hidden = !profile.photo;
@@ -153,6 +203,13 @@ accountAuth.onAuthStateChanged(user => {
   account = user;
   student = studentRecord(user.uid);
   const failed = error => { statusLine.textContent = 'Workspace unavailable. ' + error.message; };
+  if (page === 'home') {
+    student.collection('events').onSnapshot(snapshot => {
+      calendarEvents = snapshot.docs.map(doc => doc.data());
+      if (!byId('workspace').hidden) render();
+    },failed);
+    importDeviceEvents(student).catch(failed);
+  }
   let ready = new Set();
   function loaded(key) {
     ready.add(key);

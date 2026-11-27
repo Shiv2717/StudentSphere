@@ -61,12 +61,19 @@
               Image (optional, up to 1 MB)
               <input type="file" name="image" accept="image/png,image/jpeg,image/webp">
             </label>
+            <label>Skill tags (comma-separated)<input name="tags" maxlength="300" placeholder="JavaScript, design"></label>
+            <label><input name="recruiting" type="checkbox"> Looking for teammates</label>
             <button type="submit">Publish post</button>
           </form>
           <p role="status" id="status"></p>
         </section>
         <section class="card">
           <h2>Campus feed</h2>
+          <div class="discovery">
+            <label>Filter by skill<input id="skill-filter" type="search" placeholder="Enter a skill"></label>
+            <label><input id="teammate-filter" type="checkbox"> Looking for teammates only</label>
+            <small>Search the latest 100 posts.</small>
+          </div>
           <div id="feed"></div>
         </section>
       </div>

@@ -41,7 +41,10 @@ compose.onsubmit = async event => {
     const project = saved.get(compose.elements.project.value);
     const content = compose.elements.message.value.trim();
     if (!content) throw Error('Enter a message.');
-    await posts.push({content,purpose:compose.elements.purpose.value,authorUid:member.uid,
+    const tags = [...new Set([...(project?.tags || []),project?.skill || '',...compose.elements.tags.value.split(',')]
+      .map(tag => tag.trim().toLowerCase()).filter(Boolean))];
+    const recruiting = compose.elements.recruiting.checked || compose.elements.purpose.value === 'Find a teammate';
+    await posts.push({tags,recruiting,content,purpose:compose.elements.purpose.value,authorUid:member.uid,
       project:project ? {title:project.title,url:project.url || ''} : null,
       imageUrl:await readImage(compose.elements.image.files[0]),likes:0});
     compose.reset();
@@ -59,13 +62,26 @@ function action(label, perform) {
   };
   return btn;
 }
-posts.limitToLast(100).on('value', snapshot => {
+let currentFeed;
+const skillFilter = document.getElementById('skill-filter');
+const teammateFilter = document.getElementById('teammate-filter');
+skillFilter.oninput = renderFeed;
+teammateFilter.onchange = renderFeed;
+posts.limitToLast(100).on('value', snapshot => { currentFeed = snapshot; renderFeed(); },report);
+function renderFeed() {
+  if (!currentFeed) return;
+  const skill = skillFilter.value.trim().toLowerCase();
   const rows = [];
-  snapshot.forEach(child => {
+  currentFeed.forEach(child => {
     const post = child.val();
+    const tags = Array.isArray(post.tags) ? post.tags.filter(tag => typeof tag === 'string') : [];
+    const recruiting = post.recruiting || post.purpose === 'Find a teammate';
+    if ((teammateFilter.checked && !recruiting) || (skill && !tags.some(tag => tag.toLowerCase().includes(skill)))) return;
     const row = document.createElement('article');
     const heading = textNode('h3',post.purpose || 'Campus update');
     row.append(heading,textNode('p',post.content));
+    if (tags.length) row.append(textNode('p',tags.join(' · ')));
+    if (recruiting && post.purpose !== 'Find a teammate') row.append(textNode('p','Looking for teammates'));
     if (post.project) {
       const project = textNode('span',post.project.title);
       if (/^https?:\/\//i.test(post.project.url)) {
@@ -90,5 +106,5 @@ posts.limitToLast(100).on('value', snapshot => {
     for (const comment of Object.values(post.comments || {})) row.append(textNode('p',comment));
     rows.unshift(row);
   });
-  feed.replaceChildren(...(rows.length ? rows : [textNode('p','No posts yet.')]));
-},report);
+  feed.replaceChildren(...(rows.length ? rows : [textNode('p',skill || teammateFilter.checked ? 'No matching posts.' : 'No posts yet.')]));
+}

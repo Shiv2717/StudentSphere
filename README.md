@@ -1,6 +1,6 @@
 # StudentSphere
 
-StudentSphere connects skill goals, project history and résumé building. Students can select logged projects for their profile, edit the wording for a résumé, or attach a project to a community post. The event planner stores a calendar on the current device.
+StudentSphere connects skill goals, project history and résumé building. Students can select logged projects for their profile, edit the wording for a résumé, or attach a project to a community post. Signed-in calendars sync across devices. The planner imports earlier account-specific events on each device and keeps guest calendars local.
 
 ## Run locally
 
@@ -26,7 +26,7 @@ The check covers sign-up, goal removal, project retention, profile selection, r�
 
 ## Data and rollout
 
-Private profile details, goals, projects and résumé drafts live under `students/{uid}` in Firestore. Removing a goal preserves its project history. Choosing “Show on profile” features the project on the student's own profile. Publishing a community post copies the selected project's title and link into the public feed. Chat is available to signed-in users.
+Private profile details, goals, projects and résumé drafts live under `students/{uid}` in Firestore. Removing a goal preserves its project history. Choosing “Show on profile” features a project on the private profile. From My work, students can edit projects, add skill tags, record milestones and write a public summary. From Profile, they can preview selected projects, publish a snapshot and revoke its link. Publishing changes refreshes the snapshot. Republishing after revocation creates a new link. Personal contact fields, milestones and private reflections stay in the private workspace. Publishing a community post copies the selected project's title and link into the public feed. The community board filters its latest 100 posts by skill tag and teammate availability. Chat is available to signed-in users.
 
 The repository includes Firestore and Realtime Database rules in `firebase.json`. Review existing production rules and any other applications sharing the Firebase project before deploying these rules alongside the frontend. The earlier shared profile and skill records contain no reliable student ownership. The new workspace leaves them untouched. Only migrate records whose ownership can be established.
 

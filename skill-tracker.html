@@ -118,6 +118,19 @@
           <button type="button" data-signout>Sign out</button>
         </footer>
       </div>
+      <dialog id="edit-project">
+        <form id="edit-project-form">
+          <h2>Edit project</h2>
+          <label>Project name<input name="title" required maxlength="300"></label>
+          <label>Private reflection<textarea name="reflection" required maxlength="3000"></textarea></label>
+          <label>Demo link<input name="url" type="url" maxlength="1000"></label>
+          <label>Public project summary<textarea name="summary" maxlength="1000"></textarea></label>
+          <label>Skill tags (comma-separated)<input name="tags" maxlength="300"></label>
+          <label>Add a milestone (optional)<input name="milestone" maxlength="500"></label>
+          <p role="status" id="edit-status"></p>
+          <div class="row"><button type="submit">Save changes</button><button type="button" id="close-editor">Cancel</button></div>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>

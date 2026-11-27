@@ -151,3 +151,10 @@ textarea { min-height: 5.5rem; resize: vertical; }
 .card article.row > div:first-child { flex:1 1 16rem }
 .project-options { display:grid; gap:.4rem }
 #status:empty { display:none }
+
+dialog { width:min(34rem,94vw); max-height:90vh; overflow:auto; background:var(--paper); color:var(--ink); border:1px solid var(--edge); border-radius:.85rem; }
+dialog::backdrop {background:#101a29aa}
+.discovery, #portfolio-choices {display:grid;gap:.6rem;margin-block:.75rem}
+#portfolio-preview {border-inline-start:3px solid var(--edge);padding-inline:1rem;margin:1rem 0}
+.portfolio-project a {display:block}
+#published-link {display:inline-block;margin-top:.8rem;overflow-wrap:anywhere}

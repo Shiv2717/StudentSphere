@@ -3,6 +3,26 @@ const monthSelect = document.getElementById("monthSelect");
 const yearSelect = document.getElementById("yearSelect");
 
 let eventKey;
+let cloudEvents;
+function redraw() {
+  renderCalendar(+monthSelect.value,+yearSelect.value);
+  renderUpcomingEvents();
+}
+async function changeEvent(id, values) {
+  try {
+    if (cloudEvents) {
+      if (!id) await cloudEvents.add(values);
+      else if (values) await cloudEvents.doc(id).update(values);
+      else await cloudEvents.doc(id).delete();
+    } else {
+      if (!id) events.push({...values,id:crypto.randomUUID()});
+      else if (values) Object.assign(events.find(event => event.id === id),values);
+      else events = events.filter(event => event.id !== id);
+      localStorage.setItem(eventKey, JSON.stringify(events));
+      redraw();
+    }
+  } catch (error) { document.getElementById('calendar-status').textContent = error.message; }
+}
 let events = [];
 let current = new Date();
 let selectedTag = "all"; 
@@ -77,10 +97,7 @@ function renderCalendar(month, year) {
       deleteBtn.onclick = (e) => {
         e.stopPropagation();
         if (confirm(`Delete event "${ev.title}"?`)) {
-          events = events.filter(event => !(event.date === ev.date && event.title === ev.title));
-          saveEvents();
-          renderCalendar(month, year);
-          renderUpcomingEvents();
+          changeEvent(ev.id,null);
         }
       };
 
@@ -94,18 +111,11 @@ function renderCalendar(month, year) {
       const description = prompt("Add description (optional):");
       const tags = (prompt("Add tags (comma-separated, e.g., tech,cultural):") || "").split(",").map(tag => tag.trim());
 
-      events.push({ date: dateStr, title, description, tags });
-      saveEvents();
-      renderCalendar(month, year);
-      renderUpcomingEvents();
+      changeEvent(null,{date:dateStr,title,description:description || '',tags});
     });
 
     calendar.appendChild(cell);
   }
-}
-
-function saveEvents() {
-  localStorage.setItem(eventKey, JSON.stringify(events));
 }
 
 function changeMonth(offset) {
@@ -161,23 +171,12 @@ function renderUpcomingEvents() {
       if (!newTitle) return;
       const newDescription = prompt("Edit description:", e.description || "");
       const newTags = (prompt("Edit tags (comma-separated):", e.tags.join(",")) ?? e.tags.join(",")).split(",").map(tag => tag.trim());
-      const eventIndex = events.findIndex(event => event.date === e.date && event.title === e.title);
-      if (eventIndex !== -1) {
-        events[eventIndex].title = newTitle;
-        events[eventIndex].description = newDescription;
-        events[eventIndex].tags = newTags;
-        saveEvents();
-        renderCalendar(+monthSelect.value, +yearSelect.value);
-        renderUpcomingEvents();
-      }
+      changeEvent(e.id,{title:newTitle,description:newDescription || '',tags:newTags});
     };
 
     li.querySelector(".delete-btn").onclick = () => {
       if (confirm(`Delete event "${e.title}"?`)) {
-        events = events.filter(event => !(event.date === e.date && event.title === e.title));
-        saveEvents();
-        renderCalendar(+monthSelect.value, +yearSelect.value);
-        renderUpcomingEvents();
+        changeEvent(e.id,null);
       }
     };
 
@@ -225,11 +224,26 @@ function filterByTag(tag) {
   renderUpcomingEvents();
 }
 
-accountAuth.onAuthStateChanged(user => {
+accountAuth.onAuthStateChanged(async user => {
   const key = user && !user.isAnonymous ? 'events:' + user.uid : 'events';
   if (eventKey && key !== eventKey) { location.reload(); return; }
   eventKey = key;
-  events = JSON.parse(localStorage.getItem(key) || '[]');
+  const status = document.getElementById('calendar-status');
+  if (key === 'events') {
+    events = JSON.parse(localStorage.getItem(key) || '[]').map(e => ({...e,id:e.id || crypto.randomUUID()}));
+    status.textContent = 'Guest calendar · saved on this device';
+    init();
+    renderUpcomingEvents();
+    return;
+  }
+  const student = studentRecord(user.uid);
+  cloudEvents = student.collection('events');
+  status.textContent = 'Account calendar';
   init();
-  renderUpcomingEvents();
+  cloudEvents.onSnapshot(snapshot => {
+    events = snapshot.docs.map(doc => ({...doc.data(),id:doc.id}));
+    redraw();
+  }, error => {status.textContent = error.message;});
+  try { await importDeviceEvents(student); }
+  catch (error) { status.textContent = 'Device calendar import pending. ' + error.message; }
 });

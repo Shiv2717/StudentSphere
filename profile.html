@@ -10,6 +10,7 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script defer src="account.js"></script>
     <script defer src="shell.js"></script>
+    <script defer src="portfolio.js"></script>
     <script defer src="workspace.js"></script>
   </head>
   <body data-page="profile">
@@ -47,6 +48,16 @@
           <p id="bio"></p>
         </section>
         <div class="grid">
+          <section class="card wide">
+            <h2>Shareable portfolio</h2>
+            <p>Choose projects to publish. The preview shows the name, summary, skills and demo links visitors will see.</p>
+            <fieldset><legend>Projects to publish</legend><div id="portfolio-choices"></div></fieldset>
+            <details open><summary>Public preview</summary><div id="portfolio-preview"></div></details>
+            <div class="row"><button type="button" id="publish-portfolio">Publish portfolio</button>
+              <button type="button" hidden id="revoke-portfolio">Revoke link</button></div>
+            <a hidden id="published-link"></a>
+            <button type="button" hidden id="copy-portfolio">Copy link</button>
+          </section>
           <section class="card">
             <h2>Profile photo</h2>
             <img hidden id="avatar" alt="Your profile photo" width="96" height="96">
