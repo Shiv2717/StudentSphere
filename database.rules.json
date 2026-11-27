@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "posts": {
+      ".read": true,
+      "$post": {
+        ".write": "auth != null && !data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('content').isString() && newData.child('content').val().length <= 3000",
+        "reactions": {
+          "$uid": {".write": "auth != null && auth.uid === $uid && data.parent().parent().exists() && newData.val() === true"}
+        },
+        "comments": {
+          "$comment": {".write": "auth != null && data.parent().parent().exists() && !data.exists() && newData.isString() && newData.val().length <= 3000"}
+        }
+      }
+    },
+    "messages": {
+      ".read": "auth != null",
+      "$message": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid",
+        ".validate": "newData.child('message').isString() && newData.child('message').val().length <= 3000 && newData.child('username').isString()"
+      }
+    },
+    "participants": {
+      "$uid": {
+        "$session": {".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid"}
+      }
+    }
+  }
+}

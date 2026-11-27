@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><link rel="stylesheet" href="workspace.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>StudentSphere - Feedback</title>
@@ -123,8 +123,8 @@
       transform: scale(1.05);
     }
   </style>
-</head>
-<body>
+<script defer src="shell.js"></script><style>body{justify-content:flex-start;padding:0}.masthead{width:100%;background:var(--paper)}.feedback-container{margin:2rem auto}</style></head>
+<body><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
   <header class="feedback-header">
     <button class="back-button" onclick="window.location.href='index.html'">← Back</button>
   </header>
@@ -147,23 +147,12 @@
       <div class="message" id="formMessage"></div>
     </form>
   </div>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="account.js"></script>
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyB6vh2QCsxMHU9rQ99GxSEFDkT7cgnrduQ",
-      authDomain: "student-sphere-bb396.firebaseapp.com",
-      databaseURL: "https://student-sphere-bb396-default-rtdb.firebaseio.com",
-      projectId: "student-sphere-bb396",
-      storageBucket: "student-sphere-bb396.firebasestorage.app",
-      messagingSenderId: "1059223650747",
-      appId: "1:1059223650747:web:36d989ca27354a7bc1449e",
-      measurementId: "G-5Q5H5ZJF09"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-
+    const db = accountApp.firestore();
     const form = document.getElementById('feedbackForm');
     const formMessage = document.getElementById('formMessage');
 

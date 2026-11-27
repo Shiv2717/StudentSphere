@@ -1,81 +1,123 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Skill Tracker - Student Sphere</title>
-  <link rel="stylesheet" href="skill.css"/>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-  
-</head>
-<body>
-  <header>
-    <h1>Skill Tracker</h1>
-    <a href="../index.html" class="back-link">← Back to Home</a>
-    <label for="dark-toggle" class="theme-switch">
-      <span class="moon">🌙</span>
-    </label>
-  </header>
-
-  <main>
-    <!-- Skill List Section -->
-    <section id="skill-list-section">
-      <h2>📋 Your Skills</h2>
-      <div id="skill-list">
-        <div class="skill-card">
-          <h3>HTML</h3>
-          <p>Target: Advanced</p>
-          <p>Deadline: 2025-04-18</p>
-          <div class="progress-container">
-            <div class="progress-bar" style="width: 70%;"></div>
-          </div>
-          <button>Mark as Completed</button>
-        </div>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>My work · StudentSphere</title>
+    <link rel="stylesheet" href="workspace.css">
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="account.js"></script>
+    <script defer src="shell.js"></script>
+    <script defer src="workspace.js"></script>
+  </head>
+  <body data-page="work">
+    <header class="masthead">
+      <div class="shell">
+        <a class="brand" href="index.html">StudentSphere</a>
+        <nav class="links" aria-label="Main">
+          <a href="index.html">Home</a>
+          <a href="skill-tracker.html" aria-current="page">My work</a>
+          <a href="Post.html">Community</a>
+          <a href="profile.html">Profile</a>
+          <button type="button" data-theme-button>Dark mode</button>
+        </nav>
       </div>
-    </section>
-
-    <!-- Goal Section -->
-    <section class="goal-section">
-      <h2>🎯 Set a Skill Goal</h2>
-      <form id="goal-form">
-        <input type="text" id="goal-skill" placeholder="Skill (e.g. HTML)">
-        <input type="text" id="goal-target" placeholder="Target (e.g. Intermediate)">
-        <input type="date" id="goal-deadline" />
-        <button type="button" onclick="addGoal()">Add Goal</button>
-      </form>
-      <ul id="goal-list"></ul>
-    </section>
-
-    <div id="toast" class="toast">Goal added successfully! 🎯</div>
-    <div id="badge-toast" class="badge-toast"></div>
-
-    <div class="badge-count" id="badgeCount">Badges: 0</div>
-  </main>
-
-  <script type="module" src="skill.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-      if (!isLoggedIn) {
-        window.location.href = "../login.html"; 
-      }
-
-      const savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "dark") {
-        document.body.classList.add("dark");
-      } else {
-        document.body.classList.remove("dark");
-      }
-    });
-
-    // Dark/Light Mode Toggle
-    const darkToggle = document.querySelector(".theme-switch");
-    darkToggle.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      const theme = document.body.classList.contains("dark") ? "dark" : "light";
-      localStorage.setItem("theme", theme); 
-    });
-  </script>
-</body>
+    </header>
+    <main class="shell">
+      <p id="status" role="status">Loading your workspace…</p>
+      <div hidden id="guest">
+        <section class="hero">
+          <p class="eyebrow">StudentSphere</p>
+          <h1>Your student workspace</h1>
+          <p>Set a skill goal, log your projects, and build a résumé from the work you have done.</p>
+          <a class="action" href="login.html">Sign in to your workspace</a>
+        </section>
+        <p>
+          <a href="notes.html">Browse campus notes</a>
+          ·
+          <a href="Post.html">Visit community</a>
+        </p>
+      </div>
+      <div id="workspace" hidden>
+        <section class="hero">
+          <p class="eyebrow">Learning journal</p>
+          <h1>My work</h1>
+          <p>Set a goal, record what you build, and choose which projects to feature.</p>
+        </section>
+        <div class="grid">
+          <section class="card">
+            <h2>
+              <span id="goal">
+                Set a goal
+              </span>
+            </h2>
+            <form id="goal-form">
+              <label>
+                Skill
+                <input name="skill" type="text" maxlength="300" required>
+              </label>
+              <label>
+                What do you want to achieve?
+                <input name="target" type="text" maxlength="300" required>
+              </label>
+              <label>
+                Target date
+                <input name="deadline" type="date" maxlength="300" required>
+              </label>
+              <button type="submit" class="action">Save goal</button>
+            </form>
+          </section>
+          <section class="card">
+            <h2>
+              <span id="log">
+                Log a project
+              </span>
+            </h2>
+            <form id="project-form">
+              <label>
+                Related goal
+                <select id="related-goal" name="goalId"></select>
+              </label>
+              <label>
+                Project title
+                <input name="title" type="text" maxlength="300" required>
+              </label>
+              <label>
+                What did you build or learn?
+                <textarea name="reflection" maxlength="3000" required></textarea>
+              </label>
+              <label>
+                Project link (optional)
+                <input name="url" type="url" maxlength="300">
+              </label>
+              <label>
+                <input type="checkbox" name="onProfile">
+                Show on profile
+              </label>
+              <label>
+                <input type="checkbox" name="onResume">
+                Include in résumé
+              </label>
+              <button type="submit" class="action">Save project</button>
+            </form>
+          </section>
+          <section class="card wide">
+            <h2>Goals</h2>
+            <div id="goals"></div>
+          </section>
+          <section class="card wide">
+            <h2>Project history</h2>
+            <div id="history"></div>
+            <a href="resume-builder.html">Open résumé builder</a>
+          </section>
+        </div>
+        <footer class="subnav">
+          <a href="feedback.html">Feedback</a>
+          <button type="button" data-signout>Sign out</button>
+        </footer>
+      </div>
+    </main>
+  </body>
 </html>

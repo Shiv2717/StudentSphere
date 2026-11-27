@@ -1,9 +1,9 @@
 const calendar = document.getElementById("calendar");
 const monthSelect = document.getElementById("monthSelect");
 const yearSelect = document.getElementById("yearSelect");
-const upcomingList = document.getElementById("upcomingList");
 
-let events = JSON.parse(localStorage.getItem("events")) || [];
+let eventKey;
+let events = [];
 let current = new Date();
 let selectedTag = "all"; 
 
@@ -92,7 +92,7 @@ function renderCalendar(month, year) {
       const title = prompt(`Add title for ${dateStr}:`);
       if (!title) return;
       const description = prompt("Add description (optional):");
-      const tags = prompt("Add tags (comma-separated, e.g., tech,cultural):").split(",").map(tag => tag.trim());
+      const tags = (prompt("Add tags (comma-separated, e.g., tech,cultural):") || "").split(",").map(tag => tag.trim());
 
       events.push({ date: dateStr, title, description, tags });
       saveEvents();
@@ -105,7 +105,7 @@ function renderCalendar(month, year) {
 }
 
 function saveEvents() {
-  localStorage.setItem("events", JSON.stringify(events));
+  localStorage.setItem(eventKey, JSON.stringify(events));
 }
 
 function changeMonth(offset) {
@@ -128,8 +128,10 @@ function changeMonth(offset) {
 function renderUpcomingEvents() {
   const upcomingList = document.getElementById("upcomingEventsList");
 
+  const today = new Date();
+  today.setHours(0,0,0,0);
   const upcoming = events
-    .filter(e => (selectedTag === "all" || e.tags.includes(selectedTag)) && new Date(e.date) >= new Date())
+    .filter(e => (selectedTag === "all" || e.tags.includes(selectedTag)) && new Date(e.date + 'T00:00:00') >= today)
     .sort((a, b) => new Date(a.date) - new Date(b.date))
     .slice(0, 5);
 
@@ -142,21 +144,23 @@ function renderUpcomingEvents() {
 
   upcoming.forEach(e => {
     const li = document.createElement("li");
-    li.innerHTML = `
-      <strong>${e.title}</strong> (${e.date})<br>
-      <small>${e.description || "No description"}</small>
-      <small>Tags: ${e.tags.join(", ")}</small>
-      <div>
-        <button class="edit-btn">Edit</button>
-        <button class="delete-btn">Delete</button>
-      </div>
-    `;
+    for (const [tag, text] of [['strong',e.title],['span',e.date],['small',e.description || 'No description'],['small',e.tags.join(', ')]]) {
+      const field = document.createElement(tag);
+      field.textContent = text;
+      li.append(field);
+    }
+    for (const label of ['Edit','Delete']) {
+      const button = document.createElement('button');
+      button.className = label.toLowerCase() + '-btn';
+      button.textContent = label;
+      li.append(button);
+    }
 
     li.querySelector(".edit-btn").onclick = () => {
       const newTitle = prompt("Edit title:", e.title);
       if (!newTitle) return;
       const newDescription = prompt("Edit description:", e.description || "");
-      const newTags = prompt("Edit tags (comma-separated):", e.tags.join(",")).split(",").map(tag => tag.trim());
+      const newTags = (prompt("Edit tags (comma-separated):", e.tags.join(",")) ?? e.tags.join(",")).split(",").map(tag => tag.trim());
       const eventIndex = events.findIndex(event => event.date === e.date && event.title === e.title);
       if (eventIndex !== -1) {
         events[eventIndex].title = newTitle;
@@ -221,5 +225,11 @@ function filterByTag(tag) {
   renderUpcomingEvents();
 }
 
-init();
-renderUpcomingEvents();
+accountAuth.onAuthStateChanged(user => {
+  const key = user && !user.isAnonymous ? 'events:' + user.uid : 'events';
+  if (eventKey && key !== eventKey) { location.reload(); return; }
+  eventKey = key;
+  events = JSON.parse(localStorage.getItem(key) || '[]');
+  init();
+  renderUpcomingEvents();
+});

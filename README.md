@@ -1,60 +1,33 @@
-# Student Sphere
+# StudentSphere
 
-StudentSphere is a decentralized social hub tailored specifically for college students. Designed as a futuristic LinkedIn-style platform, it enables students to connect, collaborate, share updates, showcase skills, and grow together — all in a vibrant and engaging ecosystem.
+StudentSphere connects skill goals, project history and résumé building. Students can select logged projects for their profile, edit the wording for a résumé, or attach a project to a community post. The event planner stores a calendar on the current device.
 
----
+## Run locally
 
-# Features
-User Authentication (Firebase)
+From this directory, start a static server with `python -m http.server 8000 --bind 127.0.0.1`. The frontend uses Firebase Authentication, Cloud Firestore and Realtime Database. The résumé editor downloads its PDF libraries from cdnjs.
 
-Dark Mode Toggle with Glassmorphism UI
+For isolated testing with the Firebase CLI and Java 21 installed, start the services in a second terminal:
 
-Animated UI using Framer Motion
+```sh
+firebase emulators:start --project demo-studentsphere --only auth,firestore,database
+```
 
-Profile System
+Open [the local emulator-backed workspace](http://127.0.0.1:8000/?emulators=1) and create an email/password account. Emulator mode follows navigation within the same tab. Use `?emulators=0` on loopback to reconnect to the configured Firebase project.
 
-Editable profiles with skill tags
+## Browser regression
 
-Interactive Feed
+With Chrome, Python Playwright, Java 21 and the Firebase CLI available, run the two-student workflow against an isolated emulator project:
 
-Post creation with like, comment
+```sh
+firebase emulators:exec --project demo-studentsphere --only "auth,firestore,database" "python tests/student_journey.py"
+```
 
-Real-Time Chat
+The check covers sign-up, goal removal, project retention, profile selection, résumé drafts and PDF export, community posting, chat, sign-out and cross-account access rules.
 
-Chatroom
+## Data and rollout
 
-See who joined or left chats, Dark/light toggle
+Private profile details, goals, projects and résumé drafts live under `students/{uid}` in Firestore. Removing a goal preserves its project history. Choosing “Show on profile” features the project on the student's own profile. Publishing a community post copies the selected project's title and link into the public feed. Chat is available to signed-in users.
 
-Skills Development Tracker
+The repository includes Firestore and Realtime Database rules in `firebase.json`. Review existing production rules and any other applications sharing the Firebase project before deploying these rules alongside the frontend. The earlier shared profile and skill records contain no reliable student ownership. The new workspace leaves them untouched. Only migrate records whose ownership can be established.
 
-Set goals, track skill progress in real-time
-
-Resume Builder
-
-Canva-like templates, real-time preview, download as PDF
-
----
-
-# Tech Stack
-
-Frontend:
-
-HTML, CSS, JavaScript
-
-Tailwind CSS
-
-Framer Motion
-
----
-
-# Backend / DB:
-
-Firebase (Authentication, Firestore, Storage)
-
----
-
-# Tools:
-
-Git & GitHub
-
-Vercel (for deployment)
+The configured sign-in methods are email/password and Google. Enable the appropriate providers and authorize the frontend domain in Firebase Authentication for a hosted rollout.

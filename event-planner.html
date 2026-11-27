@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><link rel="stylesheet" href="workspace.css"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta charset="UTF-8" />
   <title>Event Planner - Student Sphere</title>
   <link rel="stylesheet" href="eventplanner.css" />
-</head>
-<body>
-  <a href="../index.html" class="back-link back-link-btn">← Back to Home</a>
+<style>.masthead{background:var(--paper)}</style></head>
+<body><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
+
   <style>
     .back-link-btn {
       display: inline-block;
@@ -54,6 +54,9 @@
           <ul id="upcomingEventsList"></ul>
         </div>
       </div>
-    <script src="eventplanner.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="account.js"></script><script src="shell.js"></script><script src="eventplanner.js"></script>
   </body>
   </html>

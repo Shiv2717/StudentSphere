@@ -1,0 +1,197 @@
+const byId = id => document.getElementById(id);
+const page = document.body.dataset.page;
+const statusLine = byId('status');
+let student;
+let account;
+let goals = [];
+let projects = [];
+let profile = {};
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function link(label, href, className) {
+  const node = element('a', label, className);
+  node.href = href;
+  return node;
+}
+
+function button(label, fn) {
+  const node = element('button', label);
+  node.type = 'button';
+  node.onclick = () => perform(node, fn);
+  return node;
+}
+
+async function perform(control, task) {
+  control.disabled = true;
+  statusLine.textContent = 'Saving…';
+  try {
+    await task();
+    statusLine.textContent = 'Saved.';
+  } catch (error) {
+    statusLine.textContent = 'Could not save. ' + error.message;
+  } finally {
+    control.disabled = false;
+  }
+}
+
+function fillList(id, entries, render, empty) {
+  const list = byId(id);
+  if (list) list.replaceChildren(...(entries.length ? entries.map(render) : [element('p', empty, 'empty')]));
+}
+
+function projectRow(project) {
+  const row = element('article', '', 'row');
+  const details = element('div', '');
+  details.append(element('small', project.skill || 'Independent project'), element('h3', project.title), element('p', project.reflection));
+  if (/^https?:\/\//i.test(project.url || '')) details.append(link('Open project', project.url));
+  row.append(details);
+  if (page === 'work') {
+    const controls = element('div', '', 'project-options');
+    for (const [key, label] of [['onProfile','Show on profile'], ['onResume','Include in résumé']]) {
+      const field = element('label', '');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = !!project[key];
+      input.onchange = () => perform(input, async () => {
+        try { await student.collection('projects').doc(project.id).update({[key]:input.checked}); }
+        catch (error) { input.checked = !input.checked; throw error; }
+      });
+      field.append(input, document.createTextNode(' ' + label));
+      controls.append(field);
+    }
+    row.append(controls);
+  }
+  return row;
+}
+
+function render() {
+  const active = goals.filter(goal => !goal.completed);
+  if (page === 'home') {
+    byId('headline').textContent = 'Welcome back, ' + (profile.name || account.displayName || account.email?.split('@')[0] || 'student') + '.';
+    byId('goal-count').textContent = active.length;
+    byId('project-count').textContent = projects.length;
+    byId('focus').textContent = active[0]?.target || 'Choose your first skill goal';
+    byId('focus-detail').textContent = active[0] ? active[0].skill + ' · Due ' + active[0].deadline : 'Pick a skill and describe what you want to build.';
+    byId('next-action').textContent = active.length ? 'Log progress' : 'Create a goal';
+    byId('next-action').href = active.length ? 'skill-tracker.html#log' : 'skill-tracker.html#goal';
+    fillList('recent', projects.slice(0,1), projectRow, 'Your latest project will appear here.');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const upcoming = JSON.parse(localStorage.getItem('events:' + account.uid) || '[]')
+      .filter(event => new Date(event.date + 'T00:00:00') >= today)
+      .sort((a,b) => a.date.localeCompare(b.date));
+    byId('event').textContent = upcoming.length ? upcoming[0].date + ' · ' + upcoming[0].title : 'No upcoming events on this device.';
+  } else if (page === 'work') {
+    const select = byId('related-goal');
+    const selected = select.value;
+    select.replaceChildren(new Option('Independent project', ''), ...active.map(g => new Option(g.skill + ' · ' + g.target,g.id)));
+    select.value = active.some(g => g.id === selected) ? selected : '';
+    fillList('goals', goals, goal => {
+      const row = element('article','','row');
+      const detail = element('div','');
+      detail.append(element('small',goal.skill),element('h3',goal.target),element('p',(goal.completed ? 'Completed' : 'Due') + ' · ' + goal.deadline));
+      row.append(detail);
+      const ref = student.collection('goals').doc(goal.id);
+      if (!goal.completed) row.append(button('Mark complete', () => ref.update({completed:true})));
+      row.append(button('Remove goal', async () => { if (confirm('Remove this goal? Logged projects will be kept.')) await ref.delete(); }));
+      return row;
+    }, 'Your first goal starts here.');
+    fillList('history', projects, projectRow, 'Log a project to start your history.');
+  } else if (page === 'profile') {
+    byId('display-name').textContent = profile.name || account.displayName || 'Your profile';
+    const avatar = byId('avatar');
+    avatar.hidden = !profile.photo;
+    if (profile.photo) avatar.src = profile.photo;
+    byId('bio').textContent = profile.about || '';
+    fillList('featured',projects.filter(p => p.onProfile),projectRow,'Choose “Show on profile” on a logged project to feature it here.');
+  }
+}
+
+function bindForm(id, write) {
+  const form = byId(id);
+  if (!form) return;
+  form.onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    for (const key of Object.keys(values)) values[key] = values[key].trim();
+    perform(form.querySelector('[type=submit]'), async () => { await write(values); if (id !== 'profile-form') form.reset(); });
+  };
+}
+
+bindForm('goal-form', async ({skill,target,deadline}) => {
+  if (!skill || !target) throw Error('Enter a skill and a goal.');
+  await student.collection('goals').add({skill,target,deadline,completed:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+});
+bindForm('project-form', async ({title,reflection,url,goalId,onProfile,onResume}) => {
+  if (!title || !reflection) throw Error('Enter a project title and reflection.');
+  if (url && !/^https?:\/\//i.test(url)) throw Error('Use an http or https project link.');
+  const goal = goals.find(g => g.id === goalId);
+  await student.collection('projects').add({title,reflection,url,goalId,skill:goal?.skill || '',onProfile:!!onProfile,onResume:!!onResume,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+});
+bindForm('profile-form', values => student.set(values,{merge:true}));
+
+let initializedUid;
+accountAuth.onAuthStateChanged(user => {
+  if (initializedUid && user?.uid !== initializedUid) {
+    byId('workspace').hidden = true;
+    if (user) location.reload(); else location.replace('login.html');
+    return;
+  }
+  if (!user || user.isAnonymous) {
+    byId('guest').hidden = false;
+    statusLine.textContent = '';
+    return;
+  }
+  byId('guest').hidden = true;
+  initializedUid = user.uid;
+  account = user;
+  student = studentRecord(user.uid);
+  const failed = error => { statusLine.textContent = 'Workspace unavailable. ' + error.message; };
+  let ready = new Set();
+  function loaded(key) {
+    ready.add(key);
+    if (ready.size === 3) {
+      byId('workspace').hidden = false;
+      if (statusLine.textContent === 'Loading your workspace…') statusLine.textContent = '';
+      render();
+    }
+  }
+  student.onSnapshot(snapshot => {
+    profile = snapshot.data() || {};
+    const form = byId('profile-form');
+    if (form && !ready.has('profile')) {
+      for (const field of form.querySelectorAll('[name]')) field.value = profile[field.name] || (field.name === 'email' ? user.email || '' : '');
+    }
+    loaded('profile');
+  }, failed);
+  for (const name of ['goals','projects']) {
+    student.collection(name).orderBy('createdAt','desc').onSnapshot(snapshot => {
+      const items = snapshot.docs.map(doc => ({...doc.data(),id:doc.id}));
+      if (name === 'goals') goals = items; else projects = items;
+      loaded(name);
+    }, failed);
+  }
+});
+
+
+byId('avatar-file')?.addEventListener('change', event => {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  perform(input, async () => {
+    if (file.size > 400 * 1024 || !['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('Choose a PNG, JPEG or WebP up to 400 KB.');
+    const photo = await new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(Error('Could not read photo.'));
+      reader.readAsDataURL(file);
+    });
+    await student.set({photo},{merge:true});
+  });
+});
