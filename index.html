@@ -31,8 +31,8 @@
       <div hidden id="guest">
         <section class="hero hero-cover">
           <div class="hero-copy">
-            <h1>Your student <em>workspace.</em></h1>
-            <p>Set a skill goal, log your projects, and build a résumé from the work you have done.</p>
+            <h1>Your project <em>notebook</em></h1>
+            <p>Track a skill, keep a record of what you build, and choose the projects for your résumé.</p>
             <a class="action" href="login.html">Sign in to your workspace</a>
           </div>
           <img class="hero-art" src="assets/campus-studio.webp" alt="" fetchpriority="high">
@@ -56,32 +56,19 @@
         </section>
       </div>
       <div id="workspace" hidden>
-        <section class="hero hero-cover">
-          <div class="hero-copy"><p class="eyebrow">Student workspace</p>
-          <h1 id="headline">Your dashboard</h1>
-          <div class="metrics">
-            <span>
-              <strong id="goal-count">
-                0
-              </strong>
-              active goals
-            </span>
-            <span>
-              <strong id="project-count">
-                0
-              </strong>
-              logged projects
-            </span>
-          </div></div>
-          <img class="hero-art" src="assets/campus-studio.webp" alt="">
-        </section>
-        <div class="grid">
-          <section class="card">
-            <h2>Current focus</h2>
-            <h3 id="focus"></h3>
+        <section class="notebook-heading goal-heading">
+          <div>
+            <p class="section-label" id="goal-label">Current goal</p>
+            <h1 id="focus">Choose a skill goal</h1>
             <p id="focus-detail"></p>
             <a id="next-action" class="action" href="skill-tracker.html">My work</a>
-          </section>
+          </div>
+          <dl class="notebook-counts">
+            <div><dt>Active goals</dt><dd id="goal-count">0</dd></div>
+            <div><dt>Logged projects</dt><dd id="project-count">0</dd></div>
+          </dl>
+        </section>
+        <div class="grid dashboard-grid">
           <section class="card">
             <h2>Latest project</h2>
             <div id="recent"></div>

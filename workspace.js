@@ -71,8 +71,12 @@ function projectRow(project) {
     edit.onclick = () => openProjectEditor(project);
     controls.append(edit);
     if (project.milestones?.length) {
-      const timeline = element('ul','');
-      for (const step of project.milestones) timeline.append(element('li',step.date + ' · ' + step.text));
+      const timeline = element('ol','','milestone-list');
+      for (const step of project.milestones) {
+        const entry = element('li','');
+        entry.append(element('small',step.date),element('span',step.text));
+        timeline.append(entry);
+      }
       details.append(element('h4','Milestones'),timeline);
     }
     row.append(controls);
@@ -122,7 +126,7 @@ function openProjectEditor(project) {
 function render() {
   const active = goals.filter(goal => !goal.completed);
   if (page === 'home') {
-    byId('headline').textContent = 'Welcome back, ' + (profile.name || account.displayName || account.email?.split('@')[0] || 'student') + '.';
+    byId('goal-label').textContent = active.length ? 'Current goal' : 'My notebook';
     byId('goal-count').textContent = active.length;
     byId('project-count').textContent = projects.length;
     byId('focus').textContent = active[0]?.target || 'Choose your first skill goal';
