@@ -126,7 +126,6 @@ function openProjectEditor(project) {
 function render() {
   const active = goals.filter(goal => !goal.completed);
   if (page === 'home') {
-    byId('goal-label').textContent = active.length ? 'Current goal' : 'My notebook';
     byId('goal-count').textContent = active.length;
     byId('project-count').textContent = projects.length;
     byId('focus').textContent = active[0]?.target || 'Choose your first skill goal';

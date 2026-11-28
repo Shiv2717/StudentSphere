@@ -6,8 +6,28 @@
   <title>StudentSphere - Feedback</title>
   <script defer src="shell.js"></script>
   <link rel="stylesheet" href="supporting.css">
+<link rel="stylesheet" href="fieldbook.css">
 </head>
-<body class="studio-feedback"><header class="masthead"><div class="shell"><a class="brand" href="index.html">StudentSphere</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="skill-tracker.html">My work</a><a href="Post.html">Community</a><a href="profile.html">Profile</a><button type="button" data-theme-button>Dark mode</button></nav></div></header>
+<body class="studio-feedback"><header class="masthead">
+      <div class="shell">
+        <a class="brand" href="index.html">StudentSphere</a>
+        <nav class="links" aria-label="Main">
+          <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/></svg>Home</a>
+          <a href="skill-tracker.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h7l2 2h9v11H3z M4 7V4h7l2 3"/></svg>My work</a>
+          <a href="Post.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h13v10H9l-5 4z M19 9h2v12l-5-3h-4"/></svg>Community</a>
+          <a href="profile.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21c0-8 16-8 16 0"/></svg>Profile</a>
+          <button type="button" class="more-nav" aria-expanded="false" aria-controls="campus-nav">More</button>
+        </nav>
+        <nav id="campus-nav" class="secondary-links" aria-label="Campus tools">
+          <a href="event-planner.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v15H3z M3 11h18 M8 3v6 M16 3v6"/></svg>Planner</a>
+          <a href="notes.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6C8 3 5 4 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3 0-6-1-10 2z M12 6v15"/></svg>Notes</a>
+          <a href="resume-builder.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6"/></svg>Résumé builder</a>
+          <a href="chat.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v13H9l-6 4z M7 9h10 M7 13h6"/></svg>Chat</a>
+          <a href="feedback.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v14H9l-5 4z M12 6v5 M12 14h.1"/></svg>Feedback</a>
+        </nav>
+        <button type="button" data-theme-button>Dark mode</button>
+      </div>
+    </header>
   <main class="feedback-container">
     <h1>Send feedback</h1>
     <form id="feedbackForm">
