@@ -6,3 +6,11 @@ firestore.rules
 database.rules.json
 serverbackend.js
 *-debug.log
+.env
+.env.*
+.vercel/
+*.pem
+*.key
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json

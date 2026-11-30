@@ -2,3 +2,11 @@
 firebase-debug*.log
 *-debug.log
 __pycache__/
+.env
+.env.*
+.vercel/
+*.pem
+*.key
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json
