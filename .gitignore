@@ -10,3 +10,5 @@ __pycache__/
 *-firebase-adminsdk-*.json
 service-account*.json
 serviceAccount*.json
+.agents/skills/impeccable/
+.impeccable/

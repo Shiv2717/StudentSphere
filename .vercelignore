@@ -4,7 +4,6 @@ tests/
 firebase.json
 firestore.rules
 database.rules.json
-serverbackend.js
 *-debug.log
 .env
 .env.*
@@ -14,3 +13,5 @@ serverbackend.js
 *-firebase-adminsdk-*.json
 service-account*.json
 serviceAccount*.json
+docs/
+README.md
