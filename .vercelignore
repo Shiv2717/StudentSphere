@@ -15,3 +15,5 @@ service-account*.json
 serviceAccount*.json
 docs/
 README.md
+firebase-client.js
+dist/

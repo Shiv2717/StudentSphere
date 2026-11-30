@@ -1,1 +1,5 @@
-{"rewrites":[{"source":"/","destination":"/welcome.html"}]}
+{
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/", "destination": "/welcome.html" }]
+}

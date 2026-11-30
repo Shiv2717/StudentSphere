@@ -12,3 +12,5 @@ service-account*.json
 serviceAccount*.json
 .agents/skills/impeccable/
 .impeccable/
+firebase-client.js
+dist/

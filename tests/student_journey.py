@@ -9,10 +9,13 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+DEMO_CONFIG = """window.studentFirebaseConfig = {
+    apiKey: 'emulator-only-key', projectId: 'demo-studentsphere',
+    authDomain: 'demo-studentsphere.firebaseapp.com',
+    databaseURL: 'https://demo-studentsphere-default-rtdb.firebaseio.com'
+};"""
 AUTH_LINE = 'const accountAuth = accountApp.auth();'
-TEST_ACCOUNT = (ROOT / 'account.js').read_text(encoding='utf-8').replace(
-    "'student-sphere-bb396'", "'demo-studentsphere'"
-).replace(AUTH_LINE, AUTH_LINE + """
+TEST_ACCOUNT = (ROOT / 'account.js').read_text(encoding='utf-8').replace(AUTH_LINE, AUTH_LINE + """
 accountAuth.useEmulator('http://127.0.0.1:9099');
 if (accountApp.firestore) accountApp.firestore().useEmulator('127.0.0.1',8080);
 if (accountApp.database) accountApp.database().useEmulator('127.0.0.1',9000);
@@ -28,8 +31,8 @@ def create_student(page):
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path == '/account.js':
-            body = TEST_ACCOUNT.encode('utf-8')
+        if self.path in ('/account.js', '/firebase-client.js'):
+            body = (TEST_ACCOUNT if self.path == '/account.js' else DEMO_CONFIG).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type','text/javascript; charset=utf-8')
             self.send_header('Content-Length',str(len(body)))
