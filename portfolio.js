@@ -64,7 +64,6 @@ function renderPortfolioSettings() {
   if (token) {
     const url = new URL('portfolio.html',location.href);
     url.searchParams.set('id',token);
-    if (emulated) url.searchParams.set('emulators','1');
     publicLink.href = url.href;
     publicLink.textContent = url.href;
   } else publicLink.removeAttribute('href');

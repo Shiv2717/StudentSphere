@@ -6,13 +6,7 @@ StudentSphere connects skill goals, project history and résumé building. Stude
 
 From this directory, start a static server with `python -m http.server 8000 --bind 127.0.0.1`. The frontend uses Firebase Authentication, Cloud Firestore and Realtime Database. The résumé editor downloads its PDF libraries from cdnjs.
 
-For isolated testing with the Firebase CLI and Java 21 installed, start the services in a second terminal:
-
-```sh
-firebase emulators:start --project demo-studentsphere --only auth,firestore,database
-```
-
-Open [the local emulator-backed workspace](http://127.0.0.1:8000/?emulators=1) and create an email/password account. Emulator mode follows navigation within the same tab. Use `?emulators=0` on loopback to reconnect to the configured Firebase project.
+The [local site](http://127.0.0.1:8000/) uses the configured production Firebase web app, just like the hosted site.
 
 ## Browser regression
 
@@ -22,7 +16,7 @@ With Chrome, Python Playwright, Java 21 and the Firebase CLI available, run the 
 firebase emulators:exec --project demo-studentsphere --only "auth,firestore,database" "python tests/student_journey.py"
 ```
 
-The check covers sign-up, goal removal, project retention, profile selection, résumé drafts and PDF export, community posting, chat, sign-out and cross-account access rules.
+The test server supplies its own emulator configuration. The check covers sign-up, password reset, goal removal, project retention, profile selection, résumé drafts and PDF export, community posting, chat, sign-out and cross-account access rules.
 
 ## Data and rollout
 

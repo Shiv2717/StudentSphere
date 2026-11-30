@@ -9,6 +9,14 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+AUTH_LINE = 'const accountAuth = accountApp.auth();'
+TEST_ACCOUNT = (ROOT / 'account.js').read_text(encoding='utf-8').replace(
+    "'student-sphere-bb396'", "'demo-studentsphere'"
+).replace(AUTH_LINE, AUTH_LINE + """
+accountAuth.useEmulator('http://127.0.0.1:9099');
+if (accountApp.firestore) accountApp.firestore().useEmulator('127.0.0.1',8080);
+if (accountApp.database) accountApp.database().useEmulator('127.0.0.1',9000);
+""")
 
 def create_student(page):
     email = f'student-{uuid4().hex}@example.test'
@@ -19,6 +27,17 @@ def create_student(page):
     return email
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == '/account.js':
+            body = TEST_ACCOUNT.encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type','text/javascript; charset=utf-8')
+            self.send_header('Content-Length',str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            super().do_GET()
+
     def log_message(self, *args):
         pass
 
@@ -31,9 +50,9 @@ def run():
         page = browser.new_page(viewport={'width':390,'height':844})
         errors = []
         page.on('pageerror',lambda exc: errors.append(str(exc)))
-        page.goto(base+'?emulators=1')
+        page.goto(base)
         expect(page.get_by_role('link',name='Sign in to your workspace')).to_be_visible()
-        assert page.evaluate("emulated && accountApp.options.projectId === 'demo-studentsphere'")
+        assert page.evaluate("accountAuth.emulatorConfig && accountApp.options.projectId === 'demo-studentsphere'")
         page.get_by_role('link',name='Sign in to your workspace').click()
         first_email = create_student(page)
         first_uid = page.evaluate('accountAuth.currentUser.uid')
@@ -156,7 +175,10 @@ def run():
         expect(page.locator('#upcomingEventsList')).to_contain_text('Portfolio review')
         device = browser.new_context()
         other = device.new_page()
-        other.goto(base+'login.html?emulators=1')
+        other.goto(base+'login.html')
+        other.get_by_label('Email',exact=True).fill(first_email)
+        other.get_by_role('button',name='Reset password').click()
+        expect(other.locator('#status')).to_contain_text('you’ll receive a password reset link')
         other.get_by_label('Email',exact=True).fill(first_email)
         other.get_by_label('Password',exact=True).fill('temporary-test-password')
         other.get_by_role('button',name='Sign in',exact=True).click()
