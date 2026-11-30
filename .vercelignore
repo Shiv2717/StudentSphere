@@ -1,0 +1,8 @@
+.agents/
+.impeccable/
+tests/
+firebase.json
+firestore.rules
+database.rules.json
+serverbackend.js
+*-debug.log

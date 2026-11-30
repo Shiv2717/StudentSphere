@@ -20,7 +20,21 @@ loginForm.onsubmit = event => {
     ? accountAuth.createUserWithEmailAndPassword(email,password)
     : accountAuth.signInWithEmailAndPassword(email,password));
 };
-document.getElementById('google').onclick = () => authenticate(() => accountAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+document.getElementById('google').onclick = () => {
+  if (location.hostname === '127.0.0.1' || location.hostname === '[::1]') {
+    const url = new URL(location.href);
+    url.hostname = 'localhost';
+    url.searchParams.set('google', '1');
+    location.assign(url);
+    return;
+  }
+  authenticate(() => accountAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()));
+};
+
+if (location.hostname === 'localhost' && new URLSearchParams(location.search).has('google')) {
+  document.getElementById('status').textContent = 'This address supports Google sign-in. Select Continue with Google to open the account chooser.';
+  document.getElementById('google').focus();
+}
 
 document.getElementById('reset-password').onclick = async () => {
   const email = loginForm.elements.email;
