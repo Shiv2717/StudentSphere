@@ -155,3 +155,4 @@ html{scrollbar-color:var(--edge) var(--canvas)}
   .masthead .links a,.more-nav{font-size:.79rem;padding-inline:.35rem}
 }
 @media print{body{padding:0}.masthead,.workspace-toolbar,.workspace-toast,.skip-link{display:none}}
+.route-crumb a{color:inherit;text-decoration:none;padding-block:.5rem}.route-crumb a:hover,.route-crumb a:focus-visible{text-decoration:underline}@media(max-width:36rem){.route-crumb>svg{display:block}.route-crumb{gap:.3rem}}

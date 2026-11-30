@@ -1,0 +1,16 @@
+@font-face{font-family:DM;src:url(assets/fonts/dm-sans.ttf)}@font-face{font-family:Baskervville;src:url(assets/fonts/baskervville.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#203b30;font:1rem/1.5 DM,Arial,sans-serif}
+header,main{max-width:80rem;margin:auto;padding-inline:clamp(1.25rem,5vw,5rem)}header{display:flex;justify-content:space-between;align-items:center;padding-block:1.4rem}
+a{color:inherit;text-underline-offset:.25em}.brand{font-weight:700;font-size:1.35rem;text-decoration:none}
+.hero{border-block:1px solid #b9c2b4;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding-block:clamp(2rem,6vw,6rem)}
+h1,h2{font-family:Baskervville,Georgia,serif;font-weight:400}h1{font-size:clamp(3.4rem,6vw,6rem);line-height:1.02;letter-spacing:-.055em;margin:0;max-width:10em}
+.hero p{max-width:32em;font-size:1.15rem;margin:1.5rem 0 2rem}.hero img{width:100%;aspect-ratio:1.13;object-fit:cover;border-radius:.4rem}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;padding-block:2rem}.tools a{text-decoration:none}.tools a:hover h2{text-decoration:underline}h2{margin:0;font-size:1.65rem}.tools p{margin:.5rem 0;color:#49564c}
+a:focus-visible{outline:3px solid #2564a5;outline-offset:4px}
+/* Round expanding arrow adapted from https://uiverse.io/cssbuttons-io/massive-mayfly-74 (MIT). */
+.entry{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.75rem;padding-right:1rem;border-radius:2rem;text-decoration:none;font-weight:700}
+.entry:before{content:"";position:absolute;inset:0 auto 0 0;width:2.75rem;border-radius:2rem;background:#203b30;z-index:-1}
+.entry span{display:grid;place-items:center;width:2.75rem;height:2.75rem;color:white;font-size:1.35rem}
+.entry:is(:hover,:focus-visible){color:white}.entry:is(:hover,:focus-visible):before{width:100%}
+@media(prefers-reduced-motion:no-preference){.entry:before{transition:width .2s ease}}
+@media(max-width:45rem){.hero,.tools{grid-template-columns:1fr;gap:1.5rem}.hero img{aspect-ratio:1.8}.tools a+a{border-top:1px solid #b9c2b4;padding-top:1rem}}

@@ -86,12 +86,15 @@ function mountShell() {
     setRail(compact);
     localStorage.setItem('sidebar-compact',String(compact));
   };
-  const crumb = document.createElement('div');
+  const crumb = document.createElement('nav');
+  crumb.setAttribute('aria-label','Breadcrumb');
   crumb.className='route-crumb';
-  const group=document.createElement('span');
+  const group=document.createElement('a');
+  group.href='index.html';
   group.textContent='Workspace';
   const page=document.createElement('strong');
   page.textContent=rail.querySelector('[aria-current="page"]')?.textContent || document.title.split('·')[0].trim();
+  page.setAttribute('aria-current','page');
   crumb.append(group,shellIcon('chevron'),page);
   const search=shellButton('Search workspace','search','search-trigger');
   const caption=document.createElement('span');
