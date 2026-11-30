@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <title>Event Planner - Student Sphere</title>
   <link rel="stylesheet" href="supporting.css">
-<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
 <body class="studio-event-planner"><header class="masthead">
       <div class="shell">
@@ -27,9 +28,10 @@
       </div>
     </header>
 
-  <div class="main-layout">
-    <div class="container">
-      <h1>Event planner</h1>
+  <main class="module-view main-layout">
+    <div class="module-heading"><h1>Event planner</h1><p>Select a day to add an event to your calendar.</p></div>
+    <div class="planner-layout">
+      <section class="calendar-panel" aria-label="Monthly calendar">
   
       <div class="controls">
         <button aria-label="Previous month" onclick="changeMonth(-1)">←</button>
@@ -38,24 +40,24 @@
         <button aria-label="Next month" onclick="changeMonth(1)">→</button>
       </div>
   
-      <div class="tag-filters">
-        <button onclick="filterByTag('all')">All</button>
-        <button onclick="filterByTag('tech')">Tech</button>
-        <button onclick="filterByTag('cultural')">Cultural</button>
-        <button onclick="filterByTag('academic')">Academic</button>
+      <div class="tag-filters" role="group" aria-label="Filter events by tag">
+        <button data-tag="all" aria-pressed="true" onclick="filterByTag('all')">All</button>
+        <button data-tag="tech" aria-pressed="false" onclick="filterByTag('tech')">Tech</button>
+        <button data-tag="cultural" aria-pressed="false" onclick="filterByTag('cultural')">Cultural</button>
+        <button data-tag="academic" aria-pressed="false" onclick="filterByTag('academic')">Academic</button>
       </div>
   
-      <p id="calendar-status" role="status"></p><div id="calendar"></div>
+      <div id="calendar"></div><p id="calendar-status" role="status"></p></section>
   
-      <div class="sidebar">
+      <aside class="agenda-panel">
           <h2>Upcoming events</h2>
           <ul id="upcomingEventsList"></ul>
-        </div>
+        </aside>
       </div>
-  </div>
+  </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script src="account.js"></script><script src="shell.js"></script><script src="calendar-store.js"></script><script src="eventplanner.js"></script>
+<script src="account.js"></script><script src="ui-kit/components.js"></script><script src="shell.js"></script><script src="calendar-store.js"></script><script src="eventplanner.js"></script>
 </body>
 </html>

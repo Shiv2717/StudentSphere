@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Campus chat · StudentSphere</title>
-<script defer src="shell.js"></script>
+<script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
   <link rel="stylesheet" href="supporting.css">
-<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
 <body class="studio-chat"><header class="masthead">
       <div class="shell">
@@ -29,31 +30,40 @@
       </div>
     </header>
     
-  <p id="chat-status" role="status"></p><!-- Join ChatRoom -->
-  <div class="screen join-screen active" id="join-screen">
-    <div class="chat-art" aria-hidden="true"><i></i><i></i></div>
-    <div class="form">
-      <h1>Campus chat</h1><p id="chat-login" hidden><a class="action" href="login.html">Sign in to join chat</a></p>
-      <div id="chat-entry" hidden><label for="username">Chat name</label>
-      <input type="text" id="username" placeholder="Enter your username" />
-      <button id="join-btn" disabled>Join</button></div>
+  <main class="module-view channel-page">
+    <div class="module-heading"><h1>Campus chat</h1><p>Meet classmates in the campus-wide conversation.</p></div>
+    <div class="channel-layout">
+      <aside class="channel-list" aria-label="Channel directory">
+        <h2>Channels</h2>
+        <div class="channel-current"><span aria-hidden="true">#</span> Campus chat</div>
+        <a href="Post.html">Community board</a>
+      </aside>
+      <section class="channel-panel" aria-label="Campus chat room">
+        <div class="screen join-screen active" id="join-screen">
+          <div class="channel-head"><strong><span aria-hidden="true">#</span> Campus chat</strong></div>
+          <div class="channel-lobby">
+            <span class="channel-mark" aria-hidden="true">#</span>
+            <h2>Join the conversation</h2>
+            <p id="chat-login" hidden><a class="action" href="login.html">Sign in to join chat</a></p>
+            <div id="chat-entry" hidden>
+              <label for="username">Chat name</label>
+              <input type="text" id="username" autocomplete="nickname" placeholder="How should classmates see you?" />
+              <button type="button" id="join-btn" disabled>Join</button>
+            </div>
+          </div>
+        </div>
+        <div class="screen chat-screen" id="chat-screen">
+          <div class="channel-head"><strong><span aria-hidden="true">#</span> Campus chat</strong><button type="button" id="exit-btn">Exit</button></div>
+          <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Channel messages" tabindex="0"></div>
+          <div class="input-box">
+            <input type="text" maxlength="3000" id="message-input" aria-label="Message" placeholder="Message campus chat" />
+            <button type="button" id="send-btn">Send</button>
+          </div>
+        </div>
+        <p id="chat-status" role="status"></p>
+      </section>
     </div>
-  </div>
-
-  <!-- ChatRoom Main UI -->
-  <div class="screen chat-screen" id="chat-screen">
-    <div class="header">
-
-      <h1>Campus chat</h1>
-
-      <button id="exit-btn">Exit</button>
-    </div>
-    <div class="messages" id="messages"></div>
-    <div class="input-box">
-      <input type="text" maxlength="3000" id="message-input" aria-label="Message" placeholder="Type a message..." />
-      <button id="send-btn">Send</button>
-    </div>
-  </div>
+  </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -91,6 +101,7 @@
         await db.ref('messages').push({uid:user.uid, username:'System',message:username + ' joined the conversation',type:'system',timestamp:Date.now()});
         joinScreen.classList.remove('active');
         chatScreen.classList.add('active');
+        messageInput.focus();
         messages = db.ref('messages').limitToLast(100);
         messages.on('child_added', snap => displayMessage(snap.val()), report);
       } catch (error) { report(error); }
@@ -107,25 +118,41 @@
       finally { sendBtn.disabled = false; }
     }
     sendBtn.onclick = sendMessage;
-    messageInput.onkeydown = event => { if (event.key === 'Enter') sendMessage(); };
-    function displayMessage({ username: sender, message, type }) {
+    messageInput.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) sendMessage(); };
+    usernameInput.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) joinBtn.click(); };
+    function displayMessage({ username: sender, message, type, uid, timestamp }) {
       const msgElement = document.createElement("div");
 
       if (type === "system") {
         msgElement.classList.add("system-message");
         msgElement.textContent = message;
       } else {
-        const isOwnMessage = sender === username; 
+        const isOwnMessage = uid ? uid === accountAuth.currentUser?.uid : sender === username;
         msgElement.classList.add("message", isOwnMessage ? "own" : "other");
 
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
-        for (const [className, value] of [['user', sender + ': '], ['text', message]]) {
-          const span = document.createElement('span');
-          span.className = className;
-          span.textContent = value;
-          bubble.appendChild(span);
+        const author = document.createElement('strong');
+        author.textContent = sender;
+        const byline = document.createElement('div');
+        byline.className = 'message-byline';
+        byline.append(author);
+        const sent = new Date(timestamp);
+        if (Number.isFinite(sent.getTime())) {
+          const time = document.createElement('time');
+          time.dateTime = sent.toISOString();
+          time.title = sent.toLocaleString();
+          time.textContent = sent.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+          byline.append(time);
         }
+        const content = document.createElement('p');
+        content.textContent = message;
+        bubble.append(byline, content);
+        const avatar = document.createElement('span');
+        avatar.className = 'message-avatar';
+        avatar.setAttribute('aria-hidden','true');
+        avatar.textContent = String(sender || '?').slice(0,1).toUpperCase();
+        msgElement.append(avatar);
         msgElement.appendChild(bubble);
       }
 
@@ -142,6 +169,7 @@
         usernameInput.value = messageInput.value = '';
         chatScreen.classList.remove('active');
         joinScreen.classList.add('active');
+        usernameInput.focus();
       } catch (error) { report(error); }
     };
   </script>

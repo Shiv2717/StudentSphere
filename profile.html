@@ -9,10 +9,11 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script defer src="account.js"></script>
-    <script defer src="shell.js"></script>
+    <script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
     <script defer src="portfolio.js"></script>
     <script defer src="workspace.js"></script>
-  <link rel="stylesheet" href="fieldbook.css">
+  <link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
   <body data-page="profile">
     <header class="masthead">
@@ -37,6 +38,7 @@
     </header>
     <main class="shell">
       <p id="status" role="status">Loading your workspace…</p>
+      <div class="loading-workspace" aria-hidden="true"><div class="ui-skeleton"></div><div class="ui-skeleton"></div><div class="ui-skeleton"></div></div>
       <div hidden id="guest">
         <section class="notebook-heading">
           <h1>Student profile</h1>

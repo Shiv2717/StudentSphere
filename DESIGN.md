@@ -1,21 +1,17 @@
-# StudentSphere field notebook
+# StudentSphere workspace design
 
-## Overview
+## Foundations
 
-The workspace takes its visual cues from a student’s project notebook. The guest homepage shows an open notebook with project sketches. Signed-in pages give that space to the student’s own goal, work, or portfolio.
-
-## Colors
-
-Warm paper (`#f7f5ed`) and dark ink (`#1e3029`) carry the light interface. Forest green (`#203b30`) anchors navigation. Persimmon marks keyboard focus and milestone points. In dark mode, the paper and ink roles switch to a charcoal-green ground and cream text.
-
-## Typography
-
-Baskervville sets page and section titles. DM Sans sets navigation, inputs, and body copy. Counts and milestone dates use tabular numerals.
+DM Sans carries navigation, controls and body text. Bricolage sets the page titles. Blue is the action and selection color. Light mode uses white surfaces on a cool neutral canvas; dark mode uses three slate surface levels. Cards use a single border and limited elevation. Icons share a 24-unit view box, rounded joins and a 1.6-unit stroke.
 
 ## Layout
 
-The desktop rail keeps the workspace and campus destinations within reach. At 48rem and below, the four main destinations sit across the top and More reveals the campus tools. On the dashboard, the active goal and its next action precede the project and calendar summaries.
+The desktop navigation rail collapses to labeled-on-focus icons. On small screens the main destinations remain immediately reachable and campus tools expand on demand. The page toolbar identifies the current destination and opens workspace search. Dashboard panels use a twelve-column grid; a single column preserves reading order on phones. Study activity comes from project timestamps and recorded milestones.
 
-## Components
+## Interaction
 
-The campus directory uses ruled rows. Project histories use a dated timeline. Private profile controls and the public portfolio preview occupy distinct sections. The résumé editor shares the application navigation, while the exported document follows the selected résumé template.
+Ctrl/Cmd K opens a searchable command list. Escape dismisses transient controls. The sidebar contains the theme toggle, and the toolbar includes a quick-action popover. Navigation and popover motion respect reduced-motion preferences. Initial workspace reads show skeletons. Action results retain inline status and use transient notifications. Focus and status cues are available without relying on color.
+
+## Boundaries
+
+Existing HTML routes, form IDs and Firebase ownership rules remain the integration points. The résumé document has its own printable styling. Shared navigation and editor controls sit outside its export surface.

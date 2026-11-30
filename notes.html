@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Campus notes · StudentSphere</title>
-<script defer src="shell.js"></script>
+<script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
   <link rel="stylesheet" href="supporting.css">
-<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
 <body class="studio-notes"><header class="masthead">
       <div class="shell">
@@ -29,31 +30,38 @@
       </div>
     </header>
 
-  <h1 class="main-heading">Campus notes</h1>
+  <main class="module-view resource-page">
+    <div class="module-heading"><h1>Campus notes</h1><p>Browse course material by academic year and semester.</p></div>
+    <div class="resource-layout">
+      <nav class="year-index" aria-label="Academic years">
+        <h2>Academic years</h2>
+        <a href="#year-1">First year</a><a href="#year-2">Second year</a>
+        <a href="#year-3">Third year</a><a href="#year-4">Fourth year</a>
+      </nav>
 
 <div class="notes-organizer-grid">
     <!-- 1st Year -->
-    <div class="year-card">
-      <h3>1st Year</h3>
+    <section class="year-card" id="year-1">
+      <h2>1st Year</h2>
       <details>
-        <summary>Semester 1</summary>
+        <summary>Semester 1<small>1 folder</small></summary>
         <ul>
             <li><a href="https://drive.google.com/drive/folders/1togCP2Fcn5YwBQGsRMp_lJ9Q_1HsGIjC?usp=drive_link" target="_blank">Open semester notes</a></li>
         </ul>
       </details>
       <details>
-        <summary>Semester 2</summary>
+        <summary>Semester 2<small>1 folder</small></summary>
         <ul>
             <li><a href="https://drive.google.com/drive/folders/1Xq2kJrCgXteL9jjioVzSdSEtlRKY5xGt?usp=drive_link" target="_blank">Open semester notes</a></li>
         </ul>
       </details>
-    </div>
+    </section>
   
     <!-- 2nd Year -->
-    <div class="year-card">
-      <h3>2nd Year</h3>
+    <section class="year-card" id="year-2">
+      <h2>2nd Year</h2>
       <details>
-        <summary>Semester 3</summary>
+        <summary>Semester 3<small>1 folder</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -66,7 +74,7 @@
         </ul>
       </details>
       <details>
-        <summary>Semester 4</summary>
+        <summary>Semester 4<small>No files yet</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -78,13 +86,13 @@
           <li><span>IT — no notes available</span></li>
         </ul>
       </details>
-    </div>
+    </section>
   
     <!-- 3rd Year -->
-    <div class="year-card">
-      <h3>3rd Year</h3>
+    <section class="year-card" id="year-3">
+      <h2>3rd Year</h2>
       <details>
-        <summary>Semester 5</summary>
+        <summary>Semester 5<small>No files yet</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -97,7 +105,7 @@
         </ul>
       </details>
       <details>
-        <summary>Semester 6</summary>
+        <summary>Semester 6<small>No files yet</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -109,13 +117,13 @@
           <li><span>IT — no notes available</span></li>
         </ul>
       </details>
-    </div>
+    </section>
   
     <!-- 4th Year -->
-    <div class="year-card">
-      <h3>4th Year</h3>
+    <section class="year-card" id="year-4">
+      <h2>4th Year</h2>
       <details>
-        <summary>Semester 7</summary>
+        <summary>Semester 7<small>No files yet</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -128,7 +136,7 @@
         </ul>
       </details>
       <details>
-        <summary>Semester 8</summary>
+        <summary>Semester 8<small>No files yet</small></summary>
         <ul>
           <li><span>CSE — no notes available</span></li>
           <li><span>CSE (AI/ML,DS) — no notes available</span></li>
@@ -140,9 +148,10 @@
           <li><span>IT — no notes available</span></li>
         </ul>
       </details>
-    </div>
+    </section>
   </div>
 
+  </div></main>
   <script src="notes.js"></script>
 
 </body>

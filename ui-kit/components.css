@@ -1,0 +1,44 @@
+/* Local, framework-free component ports. See SOURCES.md for source links and notices. */
+.ui-bento { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--bento-gap,1rem); grid-auto-flow:row dense; align-items:stretch }
+.ui-bento > * {min-width:0}
+.ui-bento-wide {grid-column:span 2}
+@media(max-width:54rem){.ui-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:36rem){.ui-bento{grid-template-columns:minmax(0,1fr)}.ui-bento-wide{grid-column:auto}}
+
+.ui-skeleton {display:block;width:100%;height:1rem;border-radius:.35rem;background:var(--wash,#e9eaf0);pointer-events:none}
+.ui-skeleton+ .ui-skeleton {margin-block-start:.55rem}
+@media(prefers-reduced-motion:no-preference){
+  .ui-skeleton {animation:ui-pulse 1.6s ease-in-out infinite}
+  @keyframes ui-pulse {50%{opacity:.55}}
+}
+.ui-kbd {display:inline-flex;align-items:center;justify-content:center;padding:0 .3em;min-width:1.5em;height:1.5em;line-height:1;
+  border:1px solid var(--edge,#d4d6dd);background:var(--canvas,#f6f7fa);color:var(--muted,#525967);border-radius:.3rem;
+  font:500 .78rem/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+
+dialog.ui-command {position:fixed;inset:clamp(12px,14vh,120px) auto auto 50%;translate:-50% 0;margin:0;padding:0;
+  width:min(36rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);background:var(--paper,#fff);color:var(--ink,#1f2430);
+  border:1px solid var(--edge,#d6d8e0);border-radius:.85rem;box-shadow:0 24px 70px -18px #10182859;overflow:hidden}
+dialog.ui-command[open]{display:flex;flex-direction:column}
+dialog.ui-command::backdrop{background:rgb(12 17 28/.45)}
+.ui-command-head{display:flex;gap:.65rem;align-items:center;flex:none;padding:.8rem 1rem;border-bottom:1px solid var(--edge,#d6d8e0)}
+.ui-search-mark{width:1rem;height:1rem;position:relative;display:inline-block;flex:none;color:var(--muted,#525967)}
+.ui-search-mark::before{content:"";display:block;border:1.7px solid currentColor;border-radius:50%;width:.68rem;height:.68rem}
+.ui-search-mark::after{content:"";position:absolute;width:.4rem;height:1.7px;bottom:1px;right:0;background:currentColor;transform:rotate(45deg);transform-origin:right center}
+.ui-command-head input.ui-command-input{width:100%;min-width:0;min-height:2.5rem;font:inherit;color:inherit;background:transparent;border:0;box-shadow:none;outline:0;padding:.4rem 0}
+.ui-command-head:focus-within{border-bottom-color:var(--focus,#6375a4)}
+.ui-command-input::placeholder{color:var(--muted,#525967);opacity:1}
+.ui-command-close{background:var(--canvas,#f6f7fa);color:var(--muted,#525967);border:1px solid var(--edge,#d6d8e0);min-height:2rem;padding:.25rem .5rem;font-size:.8rem;border-radius:.35rem}
+.ui-command-list{overflow:auto;max-height:min(48dvh,24rem);padding:.35rem;overscroll-behavior:contain}
+.ui-command-list:empty{display:none}
+.ui-command-option{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.8rem;padding:.45rem .65rem;cursor:pointer;border-radius:.4rem}
+.ui-command-label,.ui-command-meta{overflow-wrap:anywhere}
+.ui-command-label{font-weight:600}
+.ui-command-meta{color:var(--muted,#525967);text-align:end;font-size:.84rem}
+.ui-command-option[aria-selected="true"]{background:var(--wash,#e9eaf0);color:var(--ink,#1f2430)}
+.ui-command-footer{display:flex;flex-wrap:wrap;gap:1rem;padding:.55rem .9rem;border-top:1px solid var(--edge,#d6d8e0);color:var(--muted,#525967);font-size:.8rem}
+.ui-command-footer span{display:inline-flex;align-items:center;gap:.35rem}
+.ui-command-empty{margin:0;padding:2rem 1rem;text-align:center;color:var(--muted,#525967)}
+.ui-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.ui-popover{position:fixed;inset:auto;margin:0;z-index:80;padding:.45rem;max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);overflow:auto;
+  background:var(--paper,#fff);color:var(--ink,#1f2430);border:1px solid var(--edge,#d6d8e0);border-radius:.65rem;box-shadow:0 12px 32px -12px #10182840}
+@media(max-width:30rem){.ui-command-option{display:grid;gap:.2rem;justify-content:stretch}.ui-command-meta{text-align:start}}

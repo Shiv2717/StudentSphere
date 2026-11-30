@@ -9,10 +9,11 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script defer src="account.js"></script>
-    <script defer src="shell.js"></script>
+    <script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
     <script defer src="calendar-store.js"></script>
     <script defer src="workspace.js"></script>
-  <link rel="stylesheet" href="fieldbook.css">
+  <link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
   <body data-page="home">
     <header class="masthead">
@@ -37,14 +38,15 @@
     </header>
     <main class="shell">
       <p id="status" role="status">Loading your workspace…</p>
+      <div class="loading-workspace" aria-hidden="true"><div class="ui-skeleton"></div><div class="ui-skeleton"></div><div class="ui-skeleton"></div></div>
       <div hidden id="guest">
         <section class="hero hero-cover">
           <div class="hero-copy">
-            <h1>Build your <em>body of work.</em></h1>
-            <p>Start with a skill goal. Keep the projects and milestones together, then choose what goes into your portfolio.</p>
+            <h1>Your work, <em>in one place.</em></h1>
+            <p>Track a learning goal, log what you build, and turn selected projects into a portfolio you can share.</p>
             <a class="action" href="login.html">Sign in to your workspace</a>
           </div>
-          <img class="hero-art" src="assets/field-notebook.webp" alt="" fetchpriority="high">
+          <img class="hero-art" src="assets/study-assembly.webp" alt="" fetchpriority="high">
         </section>
         <section class="campus-tools">
           <h2>Explore campus</h2>
@@ -77,11 +79,16 @@
             <div><dt>Logged projects</dt><dd id="project-count">0</dd></div>
           </dl>
         </section>
-        <div class="grid dashboard-grid">
+        <div class="grid dashboard-grid ui-bento">
           <section class="card">
             <h2>Latest project</h2>
             <div id="recent"></div>
             <a href="resume-builder.html">Open résumé builder</a>
+          </section>
+          <section class="card activity-card">
+            <div class="panel-heading"><h2>Project activity</h2><span>Last 7 days</span></div>
+            <p id="activity-total"></p>
+            <ol id="activity-chart" class="activity-chart" aria-label="Projects logged and milestones recorded by day"></ol>
           </section>
           <section class="card">
             <h2>Upcoming event</h2>

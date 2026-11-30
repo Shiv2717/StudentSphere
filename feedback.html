@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>StudentSphere - Feedback</title>
-  <script defer src="shell.js"></script>
+  <script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
   <link rel="stylesheet" href="supporting.css">
-<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
 <body class="studio-feedback"><header class="masthead">
       <div class="shell">
@@ -28,23 +29,23 @@
         <button type="button" data-theme-button>Dark mode</button>
       </div>
     </header>
-  <main class="feedback-container">
-    <h1>Send feedback</h1>
-    <form id="feedbackForm">
+  <main class="module-view feedback-container">
+    <div class="module-heading"><h1>Feedback</h1><p>Report a problem or suggest an improvement to StudentSphere.</p></div>
+    <form id="feedbackForm"><h2>Send feedback</h2>
       <div class="form-group">
-        <label for="name">Your Name *</label>
-        <input type="text" id="name" required />
+        <label for="name">Name</label>
+        <input type="text" id="name" autocomplete="name" required />
       </div>
       <div class="form-group">
-        <label for="email">Your Email *</label>
-        <input type="email" id="email" required />
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="email" required />
       </div>
       <div class="form-group">
-        <label for="message">Your Feedback *</label>
-        <textarea id="message" required></textarea>
+        <label for="message">Feedback</label>
+        <textarea id="message" maxlength="10000" placeholder="What would you like us to know?" required></textarea>
       </div>
-      <button type="submit" class="submit-btn">Submit Feedback</button>
-      <div class="message" id="formMessage"></div>
+      <button type="submit" class="submit-btn">Send feedback</button>
+      <div class="message" role="status" id="formMessage"></div>
     </form>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>

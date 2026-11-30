@@ -62,9 +62,10 @@ html[data-theme="dark"] .masthead {background:var(--paper)}
 #resume-preview {background:white;color:#172133;color-scheme:light}
 </style>
   <link rel="stylesheet" href="supporting.css">
-<link rel="stylesheet" href="fieldbook.css">
+<link rel="stylesheet" href="ui-kit/components.css">
+<link rel="stylesheet" href="saas.css">
 </head>
-<body class="studio-resume bg-gradient-to-br from-gray-50 to-gray-200 min-h-screen"><header class="masthead">
+<body class="studio-resume"><header class="masthead">
       <div class="shell">
         <a class="brand" href="index.html">StudentSphere</a>
         <nav class="links" aria-label="Main">
@@ -84,19 +85,23 @@ html[data-theme="dark"] .masthead {background:var(--paper)}
         <button type="button" data-theme-button>Dark mode</button>
       </div>
     </header>
-  <h1 class="editor-title">Résumé builder</h1>
-  <div class="container mx-auto p-6 flex flex-col md:flex-row gap-6">
+  <main class="module-view resume-page">
+    <div class="module-heading resume-heading"><div><h1>Résumé builder</h1><p>Edit your résumé and preview the document before exporting.</p></div>
+      <button type="button" class="action export-resume" onclick="downloadPDF()">Download PDF</button>
+    </div>
+    <nav class="resume-jumps" aria-label="Résumé sections"><a href="#resume-fields">Editor</a><a href="#preview-pane">Document preview</a></nav>
+    <div class="resume-layout">
     <!-- Template Gallery & Editor -->
-    <div class="w-full md:w-1/3 bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="resume-control-panel" id="resume-fields">
       <h2 class="text-2xl font-semibold text-gray-800 mb-6">Choose a template</h2>
-      <div class="template-gallery grid grid-cols-1 gap-4 mb-6">
-        <button type="button" onclick="selectTemplate('template1')"><strong>Modern Elegance</strong><span>Sleek and professional</span></button>
-        <button type="button" onclick="selectTemplate('template2')"><strong>Minimalist Vibe</strong><span>Clean and airy</span></button>
-        <button type="button" onclick="selectTemplate('template3')"><strong>Creative Edge</strong><span>Bold and artistic</span></button>
-        <button type="button" onclick="selectTemplate('template4')"><strong>Tech Grid</strong><span>Structured and techy</span></button>
-        <button type="button" onclick="selectTemplate('template5')"><strong>Infographic Style</strong><span>Visual and dynamic</span></button>
-        <button type="button" onclick="selectTemplate('template6')"><strong>Academic Focus</strong><span>Education-first</span></button>
-        <button type="button" onclick="selectTemplate('template7')"><strong>Bold Statement</strong><span>Striking and unique</span></button>
+      <div class="template-gallery" role="group" aria-label="Résumé templates">
+        <button type="button" aria-controls="template1" aria-pressed="true" onclick="selectTemplate('template1')"><strong>Modern Elegance</strong><span>Classic sections</span></button>
+        <button type="button" aria-controls="template2" aria-pressed="false" onclick="selectTemplate('template2')"><strong>Minimalist Vibe</strong><span>Single column</span></button>
+        <button type="button" aria-controls="template3" aria-pressed="false" onclick="selectTemplate('template3')"><strong>Creative Edge</strong><span>Right-aligned header</span></button>
+        <button type="button" aria-controls="template4" aria-pressed="false" onclick="selectTemplate('template4')"><strong>Tech Grid</strong><span>Two-column grid</span></button>
+        <button type="button" aria-controls="template5" aria-pressed="false" onclick="selectTemplate('template5')"><strong>Infographic Style</strong><span>GPA progress bar</span></button>
+        <button type="button" aria-controls="template6" aria-pressed="false" onclick="selectTemplate('template6')"><strong>Academic Focus</strong><span>Education-first</span></button>
+        <button type="button" aria-controls="template7" aria-pressed="false" onclick="selectTemplate('template7')"><strong>Bold Statement</strong><span>Color sidebar</span></button>
       </div>
       <h2 class="text-2xl font-semibold text-gray-800 mt-6 mb-6">Your details</h2>
       <div class="space-y-4">
@@ -140,11 +145,11 @@ html[data-theme="dark"] .masthead {background:var(--paper)}
           <label for="color" class="block text-sm font-medium text-gray-700">Accent Color</label>
           <input id="color" type="color" value="#3b82f6" class="w-full h-10 border border-gray-300 rounded-lg cursor-pointer" oninput="updateResume()">
         </div>
-        <button onclick="downloadPDF()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white p-3 rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200">Download PDF</button>
+
       </div>
     </div>
     <!-- Document preview -->
-    <div class="w-full md:w-2/3 bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl">
+    <div class="resume-preview-pane" id="preview-pane">
       <h2 class="text-2xl font-semibold text-gray-800 mb-6">Document preview</h2>
       <div id="resume-preview" class="border border-gray-200 p-6 rounded-lg bg-white fade-in" style="width: min(100%, 8.5in); min-height: 11in;">
         <!-- Template 1: Modern Elegance -->
@@ -400,9 +405,24 @@ html[data-theme="dark"] .masthead {background:var(--paper)}
     </div>
   </div>
 
+  </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script src="account.js"></script><script src="shell.js"></script><script src="resume.js"></script><script src="resume-work.js"></script>
+<script src="account.js"></script><script src="ui-kit/components.js"></script><script src="shell.js"></script><script src="resume.js"></script><script src="resume-work.js"></script>
+  <script>
+    const templateChoices = document.querySelectorAll('.template-gallery [aria-controls]');
+    const reflectSelection = () => {
+      for (const button of templateChoices) {
+        const template = document.getElementById(button.getAttribute('aria-controls'));
+        button.setAttribute('aria-pressed', String(!template.classList.contains('hidden')));
+      }
+    };
+    const templateObserver = new MutationObserver(reflectSelection);
+    for (const button of templateChoices) {
+      templateObserver.observe(document.getElementById(button.getAttribute('aria-controls')), {attributes:true,attributeFilter:['class']});
+    }
+    reflectSelection();
+  </script>
 </body>
 </html>

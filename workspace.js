@@ -123,9 +123,43 @@ function openProjectEditor(project) {
   dialog.showModal();
 }
 
+function renderActivity() {
+  const days = Array.from({length:7}, (_,index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 6 + index);
+    return {date, key:date.toLocaleDateString('en-CA'),count:0};
+  });
+  const counts = new Map(days.map(day => [day.key,day]));
+  function record(key) { const day = counts.get(key); if (day) day.count++; }
+  for (const project of projects) {
+    const date = project.createdAt?.toDate?.();
+    if (date) record(date.toLocaleDateString('en-CA'));
+    for (const milestone of project.milestones || []) record(milestone.date);
+  }
+  const total = days.reduce((sum,day) => sum + day.count,0);
+  byId('activity-total').textContent = total ? total + (total === 1 ? ' update' : ' updates') : 'No updates this week';
+  const max = Math.max(1,...days.map(day => day.count));
+  byId('activity-chart').replaceChildren(...days.map(day => {
+    const label = day.date.toLocaleDateString(undefined,{weekday:'short'});
+    const column = element('li','');
+    const count = element('span',String(day.count),'activity-value');
+    const mark = element('i','','activity-bar');
+    mark.style.setProperty('--bar-height',(day.count/max*100)+'%');
+    const track = element('span','','activity-track');
+    track.append(mark);
+    column.append(count,track,element('small',label));
+    return column;
+  }));
+}
+
 function render() {
+  window.workspaceSearchItems = [
+    ...goals.map(g => ({label:g.target,description:'Goal · ' + g.skill,href:'skill-tracker.html#goals'})),
+    ...projects.map(p => ({label:p.title,description:'Project · ' + (p.skill || 'Independent work'),href:'skill-tracker.html#history'}))
+  ];
   const active = goals.filter(goal => !goal.completed);
   if (page === 'home') {
+    renderActivity();
     byId('goal-count').textContent = active.length;
     byId('project-count').textContent = projects.length;
     byId('focus').textContent = active[0]?.target || 'Choose your first skill goal';

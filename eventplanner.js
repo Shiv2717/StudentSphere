@@ -77,7 +77,12 @@ function renderCalendar(month, year) {
     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const todayEvents = events.filter(e => e.date === dateStr && (selectedTag === "all" || e.tags.includes(selectedTag)));
 
-    const strong = document.createElement("strong");
+    const date = new Date(year, month, day);
+    const strong = document.createElement("button");
+    strong.type = "button";
+    strong.className = "day-add";
+    strong.setAttribute("aria-label", "Add event on " + date.toLocaleDateString(undefined,{dateStyle:"full"}));
+    if (date.toDateString() === new Date().toDateString()) strong.setAttribute("aria-current","date");
     strong.textContent = day;
     cell.appendChild(strong);
 
@@ -89,7 +94,9 @@ function renderCalendar(month, year) {
       titleSpan.textContent = `${ev.title} - ${ev.description || ""}`;
       evDiv.appendChild(titleSpan);
 
-      const deleteBtn = document.createElement("span");
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.setAttribute("aria-label","Delete " + ev.title);
       deleteBtn.textContent = "×";
       deleteBtn.className = "delete-icon";
       deleteBtn.title = "Delete";
@@ -220,6 +227,9 @@ function showNotification(message) {
 
 function filterByTag(tag) {
   selectedTag = tag;
+  document.querySelectorAll(".tag-filters [data-tag]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.tag === tag));
+  });
   renderCalendar(+monthSelect.value, +yearSelect.value);
   renderUpcomingEvents();
 }
