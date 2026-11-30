@@ -13,6 +13,8 @@
   letter-spacing: -.04em; margin: 0;
 }
 .module-heading p { max-width: 65ch; margin: .55rem 0 0; color: var(--muted); }
+.studio-event-planner #new-event { margin-top: .9rem; }
+#event-form-status:empty { display: none; }
 .module-view :is(h2, h3):not(#resume-preview *) { font-family: "DM Sans", system-ui, sans-serif; font-weight: 650; letter-spacing: -.025em; }
 .module-view :is(input, select, textarea):not(#resume-preview *) {
   background: var(--paper); color: var(--ink); border: 1px solid var(--edge);

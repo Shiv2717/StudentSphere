@@ -242,7 +242,8 @@ accountAuth.onAuthStateChanged(user => {
   student = studentRecord(user.uid);
   const failed = error => { statusLine.textContent = 'Workspace unavailable. ' + error.message; };
   if (page === 'home') {
-    student.collection('events').onSnapshot(snapshot => {
+    student.collection('events').where('date','>=',calendarDateKey(new Date()))
+      .orderBy('date').limit(1).onSnapshot(snapshot => {
       calendarEvents = snapshot.docs.map(doc => doc.data());
       if (!byId('workspace').hidden) render();
     },failed);

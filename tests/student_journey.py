@@ -163,22 +163,28 @@ def run():
         expect(other.locator('#event')).to_contain_text('Portfolio review')
         other.get_by_role('link',name='Open planner').click()
         expect(other.locator('#upcomingEventsList')).to_contain_text('Portfolio review')
-        answers = iter(['Updated review','Updated details','academic'])
-        def answer_edit(dialog):
-            dialog.accept(next(answers))
-        other.on('dialog',answer_edit)
         other.get_by_role('button',name='Edit',exact=True).click()
-        other.remove_listener('dialog',answer_edit)
+        event_form = other.get_by_role('dialog',name='Edit event')
+        event_form.get_by_label('Title').fill('Updated review')
+        event_form.get_by_label('Description').fill('Updated details')
+        event_form.get_by_role('button',name='Save event').click()
         expect(page.locator('#upcomingEventsList')).to_contain_text('Updated review')
         other.once('dialog',lambda dialog:dialog.accept())
         other.get_by_role('button',name='Delete',exact=True).click()
         expect(page.locator('#upcomingEventsList')).to_contain_text('No upcoming events')
         today = date.today()
-        answers = iter(['Design meetup','Discuss mockups','tech'])
-        other.on('dialog',answer_edit)
-        other.locator('#calendar .cell').nth(today.day - 1).click()
-        other.remove_listener('dialog',answer_edit)
+        other.locator('#calendar .day-add').nth(today.day - 1).press('Enter')
+        event_form = other.get_by_role('dialog',name='New event')
+        event_form.get_by_label('Title').fill('Design meetup')
+        event_form.get_by_label('Tags').fill('Tech, tech')
+        event_form.get_by_role('button',name='Save event').click()
         expect(page.locator('#upcomingEventsList')).to_contain_text('Design meetup')
+        assert page.evaluate("""async uid => {
+          try {
+            await studentRecord(uid).collection('events').add({title:'',date:'bad',description:'',tags:[]});
+            return false;
+          } catch (error) { return error.code === 'permission-denied'; }
+        }""", first_uid)
         device.close()
         page.goto(base)
         page.get_by_role('button',name='Sign out').click()

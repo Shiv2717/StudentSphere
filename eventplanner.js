@@ -21,11 +21,56 @@ async function changeEvent(id, values) {
       localStorage.setItem(eventKey, JSON.stringify(events));
       redraw();
     }
-  } catch (error) { document.getElementById('calendar-status').textContent = error.message; }
+    return true;
+  } catch (error) {
+    if (editor.open) formStatus.textContent = 'Could not save event. ' + error.message;
+    else document.getElementById('calendar-status').textContent = error.message;
+    return false;
+  }
 }
 let events = [];
 let current = new Date();
 let selectedTag = "all"; 
+
+const editor = document.getElementById('event-editor');
+const eventForm = document.getElementById('event-form');
+const formStatus = document.getElementById('event-form-status');
+const createButton = document.getElementById('new-event');
+createButton.disabled = true;
+let editingId;
+function openEditor(event) {
+  if (!eventKey || editor.open) return;
+  editingId = event.id;
+  document.getElementById('event-editor-title').textContent = editingId ? 'Edit event' : 'New event';
+  const fields = eventForm.elements;
+  fields.title.value = event.title || '';
+  fields.date.value = event.date;
+  fields.description.value = event.description || '';
+  fields.tags.value = (event.tags || []).join(', ');
+  formStatus.textContent = '';
+  editor.showModal();
+}
+createButton.onclick = () => openEditor({date:calendarDateKey(new Date())});
+document.getElementById('cancel-event').onclick = () => editor.close();
+eventForm.onsubmit = async event => {
+  event.preventDefault();
+  const fields = eventForm.elements;
+  const title = fields.title.value.trim();
+  const tags = [...new Set(fields.tags.value.split(',').map(tag => tag.trim().toLowerCase()).filter(Boolean))];
+  if (!title || tags.length > 16) {
+    formStatus.textContent = 'Enter a title and up to 16 tags.';
+    return;
+  }
+  const submit = event.submitter;
+  submit.disabled = true;
+  formStatus.textContent = 'Saving…';
+  try {
+    if (await changeEvent(editingId,{title,date:fields.date.value,description:fields.description.value.trim(),tags})) {
+      editor.close();
+      document.getElementById('calendar-status').textContent = 'Event saved.';
+    }
+  } finally { submit.disabled = false; }
+};
 
 function init() {
   for (let m = 0; m < 12; m++) {
@@ -112,15 +157,7 @@ function renderCalendar(month, year) {
       cell.appendChild(evDiv);
     });
 
-    cell.addEventListener("click", () => {
-      const title = prompt(`Add title for ${dateStr}:`);
-      if (!title) return;
-      const description = prompt("Add description (optional):");
-      const tags = (prompt("Add tags (comma-separated, e.g., tech,cultural):") || "").split(",").map(tag => tag.trim());
-
-      changeEvent(null,{date:dateStr,title,description:description || '',tags});
-    });
-
+    cell.addEventListener('click', () => openEditor({date:dateStr}));
     calendar.appendChild(cell);
   }
 }
@@ -173,13 +210,7 @@ function renderUpcomingEvents() {
       li.append(button);
     }
 
-    li.querySelector(".edit-btn").onclick = () => {
-      const newTitle = prompt("Edit title:", e.title);
-      if (!newTitle) return;
-      const newDescription = prompt("Edit description:", e.description || "");
-      const newTags = (prompt("Edit tags (comma-separated):", e.tags.join(",")) ?? e.tags.join(",")).split(",").map(tag => tag.trim());
-      changeEvent(e.id,{title:newTitle,description:newDescription || '',tags:newTags});
-    };
+    li.querySelector(".edit-btn").onclick = () => openEditor(e);
 
     li.querySelector(".delete-btn").onclick = () => {
       if (confirm(`Delete event "${e.title}"?`)) {
@@ -238,6 +269,7 @@ accountAuth.onAuthStateChanged(async user => {
   const key = user && !user.isAnonymous ? 'events:' + user.uid : 'events';
   if (eventKey && key !== eventKey) { location.reload(); return; }
   eventKey = key;
+  createButton.disabled = false;
   const status = document.getElementById('calendar-status');
   if (key === 'events') {
     events = JSON.parse(localStorage.getItem(key) || '[]').map(e => ({...e,id:e.id || crypto.randomUUID()}));

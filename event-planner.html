@@ -29,7 +29,7 @@
     </header>
 
   <main class="module-view main-layout">
-    <div class="module-heading"><h1>Event planner</h1><p>Select a day to add an event to your calendar.</p></div>
+    <div class="module-heading"><h1>Event planner</h1><p>Plan deadlines, study sessions, and campus events.</p><button type="button" class="action" id="new-event">New event</button></div>
     <div class="planner-layout">
       <section class="calendar-panel" aria-label="Monthly calendar">
   
@@ -54,6 +54,17 @@
           <ul id="upcomingEventsList"></ul>
         </aside>
       </div>
+    <dialog id="event-editor" aria-labelledby="event-editor-title">
+      <form id="event-form">
+        <h2 id="event-editor-title">New event</h2>
+        <label>Title<input name="title" required maxlength="160" autofocus></label>
+        <label>Date<input name="date" type="date" required min="0001-01-01" max="9999-12-31"></label>
+        <label>Description<textarea name="description" maxlength="2000"></textarea></label>
+        <label>Tags<input name="tags" maxlength="250" placeholder="academic, tech"></label>
+        <div class="row"><button type="submit">Save event</button><button type="button" id="cancel-event">Cancel</button></div>
+        <p id="event-form-status" role="status"></p>
+      </form>
+    </dialog>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>

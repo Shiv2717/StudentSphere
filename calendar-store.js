@@ -1,3 +1,7 @@
+function calendarDateKey(date) {
+  return [String(date.getFullYear()).padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+
 async function importDeviceEvents(student) {
   const key = 'events:' + student.id;
   const raw = localStorage.getItem(key);
@@ -11,8 +15,9 @@ async function importDeviceEvents(student) {
       if ((await tx.get(marker)).exists) return;
       for (const event of events.slice(start,start+100)) {
         tx.set(student.collection('events').doc(), {
-          title:event.title, date:event.date, description:event.description || '',
-          tags:Array.isArray(event.tags) ? event.tags : []
+          title:String(event.title || "Untitled event").trim().slice(0,160) || "Untitled event", date:event.date,
+          description:String(event.description || "").slice(0,2000),
+          tags:Array.isArray(event.tags) ? event.tags.filter(tag => typeof tag === "string").slice(0,16) : []
         });
       }
       tx.set(marker,{imported:true});

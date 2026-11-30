@@ -26,6 +26,10 @@ The check covers sign-up, goal removal, project retention, profile selection, r�
 
 ## Data and rollout
 
+StudentSphere can run on Firebase's [Spark plan](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) within the product quotas. The existing backend uses Firebase Authentication, the default Cloud Firestore database, and the default Realtime Database. Check the plan and usage in the Firebase console before rollout.
+
+The dashboard queries only the nearest upcoming event. The planner keeps its full calendar and real-time sync. Calendar writes enforce workspace ownership and validate event fields and size limits in Firestore. Existing event documents remain readable and editable through the planner.
+
 Private profile details, goals, projects and résumé drafts live under `students/{uid}` in Firestore. Removing a goal preserves its project history. Choosing “Show on profile” features a project on the private profile. From My work, students can edit projects, add skill tags, record milestones and write a public summary. From Profile, they can preview selected projects, publish a snapshot and revoke its link. Publishing changes refreshes the snapshot. Republishing after revocation creates a new link. Personal contact fields, milestones and private reflections stay in the private workspace. Publishing a community post copies the selected project's title and link into the public feed. The community board filters its latest 100 posts by skill tag and teammate availability. Chat is available to signed-in users.
 
 The repository includes Firestore and Realtime Database rules in `firebase.json`. Review existing production rules and any other applications sharing the Firebase project before deploying these rules alongside the frontend. The earlier shared profile and skill records contain no reliable student ownership. The new workspace leaves them untouched. Only migrate records whose ownership can be established.

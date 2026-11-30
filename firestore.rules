@@ -1,9 +1,28 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /students/{uid}/{path=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid
-                         && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    function ownsWorkspace(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function validEvent() {
+      let event = request.resource.data;
+      return event.keys().hasAll(['title','date','description','tags'])
+        && event.keys().hasOnly(['title','date','description','tags'])
+        && event.title is string && event.title.size() > 0 && event.title.size() <= 160
+        && event.date is string && event.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && event.description is string && event.description.size() <= 2000
+        && event.tags is list && event.tags.size() <= 16;
+    }
+    match /students/{uid} {
+      allow read, write: if ownsWorkspace(uid);
+      match /{collection}/{record} {
+        allow read, write: if collection in ['goals','projects','drafts','calendarImports'] && ownsWorkspace(uid);
+      }
+      match /events/{record} {
+        allow read, delete: if ownsWorkspace(uid);
+        allow create, update: if ownsWorkspace(uid) && validEvent();
+      }
     }
     match /portfolios/{token} {
       allow get: if true;
