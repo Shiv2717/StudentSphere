@@ -15,6 +15,7 @@ accountAuth.onAuthStateChanged(async user => {
   member = user && !user.isAnonymous ? user : null;
   compose.hidden = !member;
   document.getElementById('guest').hidden = !!member;
+  subscribeToFeed();
   if (!member) return;
   try {
     const snapshot = await studentRecord(member.uid).collection('projects').get();
@@ -63,11 +64,39 @@ function action(label, perform) {
   return btn;
 }
 let currentFeed;
+let stopFeed;
 const skillFilter = document.getElementById('skill-filter');
 const teammateFilter = document.getElementById('teammate-filter');
 skillFilter.oninput = renderFeed;
 teammateFilter.onchange = renderFeed;
-posts.limitToLast(100).on('value', snapshot => { currentFeed = snapshot; renderFeed(); },report);
+function showFeedStatus(message) {
+  const status = textNode('p',message);
+  status.setAttribute('role','status');
+  feed.replaceChildren(status);
+}
+
+function subscribeToFeed() {
+  stopFeed?.();
+  currentFeed = null;
+  showFeedStatus('Loading community posts…');
+  const query = posts.limitToLast(100);
+  const timeout = window.setTimeout(() => {
+    showFeedStatus(member ? 'Still connecting to the community feed.' : 'Still connecting. If the feed stays unavailable, sign in and try again.');
+  },8000);
+  const receive = snapshot => {
+    window.clearTimeout(timeout);
+    currentFeed = snapshot;
+    renderFeed();
+  };
+  stopFeed = () => {
+    window.clearTimeout(timeout);
+    query.off('value',receive);
+  };
+  query.on('value',receive,() => {
+    window.clearTimeout(timeout);
+    showFeedStatus(member ? 'The community feed is unavailable for this account.' : 'Sign in to view the community feed.');
+  });
+}
 function renderFeed() {
   if (!currentFeed) return;
   const skill = skillFilter.value.trim().toLowerCase();
