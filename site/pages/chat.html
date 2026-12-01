@@ -45,7 +45,7 @@
           <div class="channel-lobby">
             <span class="channel-mark" aria-hidden="true">#</span>
             <h2>Join the conversation</h2>
-            <p id="chat-login" hidden><a class="action" href="login.html">Sign in to join chat</a></p>
+            <p id="chat-login" hidden><a class="action" href="login.html?next=chat.html">Sign in to join chat</a></p>
             <div id="chat-entry" hidden>
               <label for="username">Chat name</label>
               <input type="text" id="username" autocomplete="nickname" placeholder="How should classmates see you?" />
@@ -55,6 +55,7 @@
         </div>
         <div class="screen chat-screen" id="chat-screen">
           <div class="channel-head"><strong><span aria-hidden="true">#</span> Campus chat</strong><button type="button" id="exit-btn">Exit</button></div>
+          <button id="new-messages" type="button" hidden>Jump to latest messages</button>
           <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Channel messages" tabindex="0"></div>
           <div class="input-box">
             <input type="text" maxlength="3000" id="message-input" aria-label="Message" placeholder="Message campus chat" />
@@ -121,6 +122,11 @@
     sendBtn.onclick = sendMessage;
     messageInput.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) sendMessage(); };
     usernameInput.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) joinBtn.click(); };
+    const latest = document.getElementById('new-messages');
+    latest.onclick = () => { messagesDiv.scrollTop = messagesDiv.scrollHeight; latest.hidden = true; };
+    messagesDiv.addEventListener('scroll',() => {
+      if (messagesDiv.scrollHeight - messagesDiv.clientHeight - messagesDiv.scrollTop < 48) latest.hidden = true;
+    });
     function displayMessage({ username: sender, message, type, uid, timestamp }) {
       const msgElement = document.createElement("div");
 
@@ -159,8 +165,10 @@
         msgElement.appendChild(bubble);
       }
 
+      const nearEnd = messagesDiv.scrollHeight - messagesDiv.clientHeight - messagesDiv.scrollTop < 48;
       messagesDiv.appendChild(msgElement);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight; 
+      if (nearEnd) messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      else latest.hidden = false; 
       }
 
     exitBtn.onclick = async () => {

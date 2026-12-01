@@ -6,9 +6,17 @@ async function authenticate(action) {
   status.textContent = 'Connecting…';
   try {
     await action();
-    location.replace('index.html');
+    const next = new URLSearchParams(location.search).get('next');
+    location.replace(['Post.html','chat.html','profile.html','skill-tracker.html'].includes(next) ? next : 'index.html');
   } catch (error) {
-    status.textContent = error.message;
+    const messages = {
+      'auth/invalid-credential':'Check your email and password, or use Reset password.',
+      'auth/popup-closed-by-user':'The Google window closed. Select Continue with Google to try again.',
+      'auth/network-request-failed':'Check your connection and try again.',
+      'auth/email-already-in-use':'Try signing in or resetting your password.',
+      'auth/weak-password':'Choose a stronger password with at least six characters.'
+    };
+    status.textContent = messages[error.code] || 'Sign-in could not finish. Please try again.';
     buttons.forEach(button => button.disabled = false);
   }
 }

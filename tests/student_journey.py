@@ -96,6 +96,22 @@ def run(site_directory):
         page.get_by_label('Name',exact=True).fill('Alex')
         page.get_by_role('button',name='Save profile').click()
         expect(page.locator('#status')).to_have_text('Saved.')
+        expect(page.locator('#member-preview')).to_be_hidden()
+        page.locator('#resume-import').set_input_files({'name':'student.txt','mimeType':'text/plain','buffer':b'Alex\nSkills: Python'})
+        expect(page.get_by_label('Skills',exact=True)).to_have_value('Python')
+        page.locator('#publish-resume').check()
+        page.get_by_role('button',name='Publish profile',exact=True).click()
+        expect(page.locator('#member-preview')).to_be_visible()
+        guest_profile = browser.new_page()
+        guest_profile.goto(base+'member.html?id='+first_uid)
+        expect(guest_profile.locator('#member-card')).to_contain_text('Python')
+        expect(guest_profile.get_by_role('button',name='Download résumé')).to_be_visible()
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.get_by_role('button',name='Unpublish profile').click()
+        expect(page.locator('#member-preview')).to_be_hidden()
+        guest_profile.reload()
+        expect(guest_profile.locator('#member-card')).to_contain_text('hasn’t published')
+        guest_profile.close()
         page.locator('#portfolio-choices').get_by_label('Budget calculator').check()
         expect(page.locator('#portfolio-preview')).to_contain_text('A tool for budgeting.')
         page.get_by_role('button',name='Publish portfolio').click()
@@ -139,16 +155,13 @@ def run(site_directory):
         expect(page.locator('#resume-projects')).to_have_text('Built an accessible budgeting tool.')
         for index in range(1,8):
             page.evaluate(f"selectTemplate('template{index}')")
-        if page.evaluate("!!window.jspdf && !!window.html2canvas"):
-            with page.expect_download(timeout=45000) as download:
-                page.get_by_role('button',name='Download PDF').click()
-            with TemporaryDirectory() as tmp:
-                pdf=Path(tmp)/'resume.pdf'
-                download.value.save_as(pdf)
-                assert pdf.read_bytes().startswith(b'%PDF-')
-            print('Verified PDF download',flush=True)
-        else:
-            raise AssertionError('PDF libraries did not load')
+        with page.expect_download(timeout=45000) as download:
+            page.get_by_role('button',name='Download PDF').click()
+        with TemporaryDirectory() as tmp:
+            pdf=Path(tmp)/'resume.pdf'
+            download.value.save_as(pdf)
+            assert pdf.read_bytes().startswith(b'%PDF-')
+        print('Verified PDF download',flush=True)
         page.goto(base+'Post.html')
         expect(page.locator('select[name=project] option').last).to_have_text('Budget calculator')
         page.get_by_label('Purpose').select_option('Share a project')

@@ -193,6 +193,8 @@ function render() {
     renderPortfolioSettings();
     const preview = byId('member-preview');
     preview.hidden = !profile.publicProfile;
+    byId('publication-state').textContent = profile.publicProfile ? 'Published' : 'Private';
+    byId('unpublish').hidden = !profile.publicProfile;
     preview.href = 'member.html?id=' + encodeURIComponent(account.uid);
     byId('display-name').textContent = profile.name || account.displayName || 'Your profile';
     const avatar = byId('avatar');
@@ -211,7 +213,7 @@ function bindForm(id, write) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form));
     for (const key of Object.keys(values)) values[key] = values[key].trim();
-    perform(form.querySelector('[type=submit]'), async () => { await write(values); if (id !== 'profile-form') form.reset(); });
+    perform(form.querySelector('[type=submit]'), async () => { await write(values,event.submitter?.value); if (id !== 'profile-form') form.reset(); });
   };
 }
 
@@ -225,7 +227,7 @@ bindForm('project-form', async ({title,reflection,url,goalId,onProfile,onResume}
   const goal = goals.find(g => g.id === goalId);
   await student.collection('projects').add({title,reflection,url,goalId,skill:goal?.skill || '',onProfile:!!onProfile,onResume:!!onResume,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 });
-bindForm('profile-form', async values => { await saveMember(values); byId('display-name').scrollIntoView({block:'center'}); });
+bindForm('profile-form', async (values,mode) => { await saveMember(values,mode); byId('display-name').scrollIntoView({block:'center'}); });
 
 let initializedUid;
 accountAuth.onAuthStateChanged(user => {

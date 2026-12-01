@@ -7,8 +7,6 @@
 <meta name="description" content="Build a student résumé, choose a template, preview your experience and projects, and export your résumé as a PDF.">
 <link rel="canonical" href="https://student-sphere-six.vercel.app/resume-builder.html">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
     body { font-family: 'Poppins', sans-serif; }
@@ -89,7 +87,7 @@ html[data-theme="dark"] .masthead {background:var(--paper)}
     </header>
   <main class="module-view resume-page">
     <div class="module-heading resume-heading"><div><h1>Résumé builder</h1><p>Edit your résumé and preview the document before exporting.</p></div>
-      <button type="button" class="action export-resume" onclick="downloadPDF()">Download PDF</button>
+      <button type="button" class="action export-resume" onclick="downloadPDF(this)">Download PDF</button><span id="export-status" role="status"></span>
     </div>
     <nav class="resume-jumps" aria-label="Résumé sections"><a href="#resume-fields">Editor</a><a href="#preview-pane">Document preview</a></nav>
     <div class="resume-layout">

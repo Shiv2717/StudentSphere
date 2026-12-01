@@ -3,7 +3,7 @@
     "posts": {
       ".read": true,
       "$post": {
-        ".write": "auth != null && !data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('content').isString() && newData.child('content').val().length <= 3000 && !newData.child('comments').exists() && !newData.child('reactions').exists()",
+        ".write": "(auth != null && !data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('content').isString() && newData.child('content').val().length <= 3000 && !newData.child('comments').exists() && !newData.child('reactions').exists()) || (auth != null && !newData.exists() && data.child('authorUid').val() === auth.uid)",
         "reactions": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && data.parent().parent().exists() && (newData.val() === true || !newData.exists())"
@@ -28,6 +28,17 @@
         "$session": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "postReports": {
+      "$post": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('posts').child($post).exists()",
+          ".validate": "newData.hasChildren(['reason']) && newData.child('reason').isString() && newData.child('reason').val().length <= 1000",
+          "$other": {
+            ".validate": "$other === 'reason'"
+          }
         }
       }
     }

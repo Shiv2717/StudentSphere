@@ -44,7 +44,7 @@
         <section class="notebook-heading">
           <h1>Student profile</h1>
           <p>Sign in to edit your profile and choose projects for your portfolio.</p>
-          <a class="action" href="login.html">Sign in to your workspace</a>
+          <a class="action" href="login.html?next=profile.html">Sign in to your workspace</a>
         </section>
         <section class="campus-tools">
           <h2>Explore campus</h2>
@@ -70,7 +70,7 @@
           <h1 id="display-name">My profile</h1>
           <p id="profile-headline"></p>
             <p id="bio"></p>
-            <a class="action" href="#profile-details">Edit profile</a> <a id="member-preview" hidden>View public profile</a>
+            <a class="action" href="#profile-details">Edit profile</a> <a id="member-preview" hidden>View public profile</a> <small id="publication-state"></small>
         </section>
         <div class="grid profile-grid">
           <section class="card portfolio-panel">
@@ -103,7 +103,7 @@
             </label>
             <p id="import-status" role="status"></p>
             <form id="profile-form">
-              <p>Saving publishes your name, headline, photo, about, skills and achievements. Email and phone fields stay private.</p>
+              <p>Save edits privately or publish your name, headline, photo, about, skills and achievements. Email and phone fields stay private.</p>
               <label><input type="checkbox" id="publish-resume"> Share the full uploaded résumé with anyone, including its contact details</label>
               <label>
                 Name
@@ -142,6 +142,8 @@
                 <input name="github" type="url" maxlength="300">
               </label>
               <button type="submit" class="action">Save profile</button>
+              <button type="submit" value="publish">Publish profile</button>
+              <button type="button" hidden id="unpublish">Unpublish profile</button>
             </form>
           </section>
         </div>

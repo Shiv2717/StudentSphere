@@ -42,6 +42,7 @@
         <input type="email" id="email" autocomplete="email" required />
       </div>
       <div class="form-group">
+        <label for="category">Category</label><select id="category"><option>Suggestion</option><option>Site problem</option><option>Notes link</option></select>
         <label for="message">Feedback</label>
         <textarea id="message" maxlength="10000" placeholder="What would you like us to know?" required></textarea>
       </div>
@@ -58,6 +59,8 @@
     const form = document.getElementById('feedbackForm');
     const formMessage = document.getElementById('formMessage');
 
+    const fromNotes = new URLSearchParams(location.search).get('from') === 'notes';
+    if (fromNotes) document.getElementById('category').value = 'Notes link';
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -76,7 +79,7 @@
         await db.collection('feedback').add({
           name,
           email,
-          message,
+          message: ('[' + document.getElementById('category').value + (fromNotes ? ' · Campus notes' : '') + '] ' + message).slice(0,10000),
           timestamp: new Date()
         });
 
@@ -91,9 +94,7 @@
         console.error('Firebase error:', error);
       }
 
-      setTimeout(() => {
-        formMessage.style.display = 'none';
-      }, 4000);
+
     });
   </script>
 </body>

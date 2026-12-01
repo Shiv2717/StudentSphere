@@ -63,6 +63,7 @@ function action(label, perform) {
   };
   return btn;
 }
+const drafts = new Map();
 let currentFeed;
 let stopFeed;
 const skillFilter = document.getElementById('skill-filter');
@@ -100,6 +101,10 @@ function subscribeToFeed() {
 function renderFeed() {
   if (!currentFeed) return;
   const skill = skillFilter.value.trim().toLowerCase();
+  const focused = document.activeElement;
+  const focusedKey = focused?.dataset.commentKey;
+  const cursor = focusedKey ? [focused.selectionStart,focused.selectionEnd] : null;
+  let restoreFocus;
   const rows = [];
   currentFeed.forEach(child => {
     const post = child.val();
@@ -138,6 +143,15 @@ function renderFeed() {
       () => child.ref.child('reactions').child(member.uid).set(liked ? null : true));
     like.setAttribute('aria-pressed',String(liked));
     row.append(like);
+    if (member?.uid === post.authorUid) row.append(action('Delete post',async () => {
+      if (confirm('Delete this post and its comments?')) await child.ref.remove();
+    }));
+    else if (member) row.append(action('Report post',async () => {
+      const reason = prompt('What should the moderator review?')?.trim();
+      if (!reason) return;
+      await accountApp.database().ref('postReports').child(child.key).child(member.uid).set({reason:reason.slice(0,1000)});
+      notice.textContent = 'Report received.';
+    }));
     for (const comment of Object.values(post.comments || {})) {
       const line = textNode('p','');
       if (typeof comment === 'string') line.textContent = comment;
@@ -152,6 +166,10 @@ function renderFeed() {
       const form = document.createElement('form');
       form.className = 'comment-form';
       const input = document.createElement('input');
+      input.dataset.commentKey = child.key;
+      input.value = drafts.get(child.key) || '';
+      input.oninput = () => drafts.set(child.key,input.value);
+      if (child.key === focusedKey) restoreFocus = input;
       input.required = true; input.maxLength = 3000;
       input.placeholder = 'Write a comment'; input.setAttribute('aria-label','Write a comment');
       const send = textNode('button','Comment');
@@ -161,7 +179,13 @@ function renderFeed() {
         if (!input.value.trim()) return;
         send.disabled = true;
         try {
-          await child.ref.child('comments').push({uid:member.uid,author:member.displayName || 'Student',text:input.value.trim()});
+          const text = input.value.trim();
+          const author = (await studentRecord(member.uid).get()).data()?.name || member.displayName || 'Student';
+          await child.ref.child('comments').push({uid:member.uid,author,text});
+          if (drafts.get(child.key)?.trim() === text) {
+            drafts.delete(child.key);
+            renderFeed();
+          }
         } catch (error) { report(error); } finally { send.disabled = false; }
       };
       row.append(form);
@@ -169,4 +193,8 @@ function renderFeed() {
     rows.unshift(row);
   });
   feed.replaceChildren(...(rows.length ? rows : [textNode('p',skill || teammateFilter.checked ? 'No matching posts.' : 'No posts yet.')]));
+  if (restoreFocus) {
+    restoreFocus.focus({preventScroll:true});
+    restoreFocus.setSelectionRange(...cursor);
+  }
 }

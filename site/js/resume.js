@@ -41,7 +41,33 @@ function updateResume() {
   document.getElementById('progress-gpa-info').style.width = Math.min(100,Math.max(0,gpa * 10)) + '%';
 }
 
-async function downloadPDF() {
+function loadExportScript(src) {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.onload = resolve;
+    script.onerror = reject;
+    script.src = src;
+    document.head.append(script);
+  });
+}
+
+async function downloadPDF(button) {
+  const status = document.getElementById('export-status');
+  button.disabled = true;
+  status.textContent = 'Preparing PDF…';
+  try {
+    const loading = [];
+    if (!window.jspdf) loading.push(loadExportScript('assets/pdf-export/jspdf.js'));
+    if (!window.html2canvas) loading.push(loadExportScript('assets/pdf-export/html2canvas.js'));
+    await Promise.all(loading);
+    await exportResume();
+    status.textContent = 'PDF ready.';
+  } catch {
+    status.textContent = 'Could not export the PDF. Try again.';
+  } finally { button.disabled = false; }
+}
+
+async function exportResume() {
   const { jsPDF } = window.jspdf;
   const resume = document.getElementById('resume-preview');
   const canvas = await html2canvas(resume, {

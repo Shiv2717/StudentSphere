@@ -12,7 +12,7 @@ StudentSphere connects skill goals, project history and résumé building. Stude
 
 ## Run locally
 
-Set FIREBASE_WEB_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN and FIREBASE_DATABASE_URL in your local environment. Run `node scripts/build.mjs`, then serve the generated site with `python -m http.server 8000 --bind 127.0.0.1 --directory dist`. The frontend uses Firebase Authentication, Cloud Firestore and Realtime Database. The résumé editor downloads its PDF libraries from cdnjs.
+Set FIREBASE_WEB_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN and FIREBASE_DATABASE_URL in your local environment. Run `node scripts/build.mjs`, then serve the generated site with `python -m http.server 8000 --bind 127.0.0.1 --directory dist`. The frontend uses Firebase Authentication, Cloud Firestore and Realtime Database. The résumé editor loads bundled PDF libraries on export.
 
 The [local site](http://127.0.0.1:8000/) uses the configured production Firebase web app, just like the hosted site.
 

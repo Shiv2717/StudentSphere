@@ -15,6 +15,7 @@ service cloud.firestore {
         && event.tags is list && event.tags.size() <= 16;
     }
     match /members/{uid} {
+      allow delete: if ownsWorkspace(uid);
       allow get: if true;
       allow create, update: if ownsWorkspace(uid)
         && request.resource.data.keys().hasOnly(['name','headline','about','skills','achievements','photo','resumePublished'])

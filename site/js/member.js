@@ -57,7 +57,23 @@ document.getElementById('resume-import')?.addEventListener('change',async event 
   finally { if (version === importVersion) submit.disabled = false; }
 });
 
-async function saveMember(values) {
+document.getElementById('unpublish')?.addEventListener('click',event => {
+  if (!confirm('Unpublish your profile and remove its shared résumé? Your private details will be kept.')) return;
+  perform(event.currentTarget,async () => {
+    const ref = publicMembers.doc(account.uid);
+    const batch = accountApp.firestore().batch();
+    batch.delete(ref.collection('files').doc('resume'));
+    batch.delete(ref);
+    batch.set(student,{publicProfile:false,resumePublished:false},{merge:true});
+    await batch.commit();
+    document.getElementById('publish-resume').checked = false;
+  });
+});
+async function saveMember(values,mode) {
+  if (mode !== 'publish') {
+    await student.set(values,{merge:true});
+    return;
+  }
   const share = document.getElementById('publish-resume').checked;
   const ref = publicMembers.doc(account.uid);
   const batch = accountApp.firestore().batch();
