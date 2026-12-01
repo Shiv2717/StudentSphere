@@ -17,8 +17,8 @@
   function animateIn(node) {
     if (reduced.matches || !node.animate) return;
     return node.animate([
-      {opacity: 0.25, transform: 'translateY(5px)', filter: 'blur(2px)'},
-      {opacity: 1, transform: 'translateY(0)', filter: 'blur(0)'}
+      {opacity: 0.6, transform: 'translateY(3px)'},
+      {opacity: 1, transform: 'translateY(0)'}
     ], {duration: 180, easing: 'cubic-bezier(.16,1,.3,1)'});
   }
 

@@ -72,6 +72,7 @@ function mountShell() {
   toolbar.className = 'workspace-toolbar';
   const collapse = shellButton('Collapse sidebar','sidebar','icon-button sidebar-trigger');
   collapse.setAttribute('aria-controls',rail.id);
+  collapse.setAttribute('aria-keyshortcuts','Alt+B');
   const small = matchMedia('(max-width: 48rem)');
   function setRail(compact) {
     document.documentElement.classList.toggle('rail-compact',compact);
@@ -131,6 +132,7 @@ function mountShell() {
     extra.setAttribute('aria-expanded',String(open));rail.classList.toggle('menu-open',open);
   };
   document.addEventListener('keydown',e=>{
+    if(e.altKey && e.code==='KeyB' && !small.matches && !e.repeat){e.preventDefault();collapse.click();}
     if(e.key==='Escape' && small.matches && rail.classList.contains('menu-open')){extra.click();extra.focus();}
   });
   if (window.StudentUI) {

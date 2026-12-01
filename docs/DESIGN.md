@@ -2,7 +2,7 @@
 
 ## Foundations
 
-DM Sans carries navigation, controls and body text. Bricolage sets the page titles. Blue is the action and selection color. Light mode uses white surfaces on a cool neutral canvas; dark mode uses three slate surface levels. Cards use a single border and limited elevation. Icons share a 24-unit view box, rounded joins and a 1.6-unit stroke.
+DM Sans sets interface text, Bricolage sets compact section headings, and Baskervville distinguishes page titles. An evergreen navigation rail anchors both themes. The light workspace pairs a warm neutral canvas with white working surfaces. The dark workspace uses green-black surfaces and mint links. Controls share a visible focus outline, active links carry an inset marker, and long-form text stays within a comfortable reading width.
 
 ## Layout
 
@@ -10,7 +10,7 @@ The desktop navigation rail collapses to labeled-on-focus icons. On small screen
 
 ## Interaction
 
-Ctrl/Cmd K opens a searchable command list. Escape dismisses transient controls. The sidebar contains the theme toggle, and the toolbar includes a quick-action popover. Navigation and popover motion respect reduced-motion preferences. Initial workspace reads show skeletons. Action results retain inline status and use transient notifications. Focus and status cues are available without relying on color.
+Alt+B toggles the desktop rail. Ctrl/Cmd K opens a searchable command list. Escape dismisses transient controls. The sidebar contains the theme toggle, and the toolbar includes a quick-action popover. Navigation and popover motion respect reduced-motion preferences. Initial workspace reads show skeletons. Action results retain inline status and use transient notifications. Focus and status cues are available without relying on color.
 
 ## Boundaries
 

@@ -42,3 +42,9 @@ dialog.ui-command::backdrop{background:rgb(12 17 28/.45)}
 .ui-popover{position:fixed;inset:auto;margin:0;z-index:80;padding:.45rem;max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1rem);overflow:auto;
   background:var(--paper,#fff);color:var(--ink,#1f2430);border:1px solid var(--edge,#d6d8e0);border-radius:.65rem;box-shadow:0 12px 32px -12px #10182840}
 @media(max-width:30rem){.ui-command-option{display:grid;gap:.2rem;justify-content:stretch}.ui-command-meta{text-align:start}}
+
+dialog.ui-command{border:1px solid var(--edge);border-radius:1rem;box-shadow:0 20px 70px #10231b38}
+dialog.ui-command::backdrop{background:#101d18aa}
+.ui-command [role=option][aria-selected=true]{box-shadow:inset 3px 0 var(--blue);background:var(--active)}
+.ui-command-footer{background:var(--canvas)}
+.ui-kbd{font-variant-numeric:tabular-nums}
