@@ -1,6 +1,6 @@
 const loginForm = document.getElementById('signin');
 async function authenticate(action) {
-  const buttons = loginForm.querySelectorAll('button');
+  const buttons = document.querySelectorAll('#signin button, #google');
   buttons.forEach(button => button.disabled = true);
   const status = document.getElementById('status');
   status.textContent = 'Connecting…';
@@ -39,7 +39,7 @@ if (location.hostname === 'localhost' && new URLSearchParams(location.search).ha
 document.getElementById('reset-password').onclick = async () => {
   const email = loginForm.elements.email;
   if (!email.reportValidity()) return;
-  const buttons = loginForm.querySelectorAll('button');
+  const buttons = document.querySelectorAll('#signin button, #google');
   const status = document.getElementById('status');
   const confirmation = 'If an account exists for that email, you’ll receive a password reset link.';
   buttons.forEach(button => button.disabled = true);

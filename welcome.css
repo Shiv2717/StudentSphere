@@ -14,3 +14,5 @@ a:focus-visible{outline:3px solid #2564a5;outline-offset:4px}
 .entry:is(:hover,:focus-visible){color:white}.entry:is(:hover,:focus-visible):before{width:100%}
 @media(prefers-reduced-motion:no-preference){.entry:before{transition:width .2s ease}}
 @media(max-width:45rem){.hero,.tools{grid-template-columns:1fr;gap:1.5rem}.hero img{aspect-ratio:1.8}.tools a+a{border-top:1px solid #b9c2b4;padding-top:1rem}}
+
+footer{max-width:80rem;margin:auto;padding:1rem clamp(1.25rem,5vw,5rem) 2rem;font-size:.9rem}
