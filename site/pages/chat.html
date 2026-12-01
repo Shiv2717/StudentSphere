@@ -133,7 +133,8 @@
 
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
-        const author = document.createElement('strong');
+        const author = document.createElement(uid ? 'a' : 'strong');
+        if (uid) author.href = 'member.html?id=' + encodeURIComponent(uid);
         author.textContent = sender;
         const byline = document.createElement('div');
         byline.className = 'message-byline';
@@ -149,9 +150,10 @@
         const content = document.createElement('p');
         content.textContent = message;
         bubble.append(byline, content);
-        const avatar = document.createElement('span');
+        const avatar = document.createElement(uid ? 'a' : 'span');
+        if (uid) { avatar.href = author.href; avatar.setAttribute('aria-label','View profile of ' + sender); }
         avatar.className = 'message-avatar';
-        avatar.setAttribute('aria-hidden','true');
+        if (!uid) avatar.setAttribute('aria-hidden','true');
         avatar.textContent = String(sender || '?').slice(0,1).toUpperCase();
         msgElement.append(avatar);
         msgElement.appendChild(bubble);

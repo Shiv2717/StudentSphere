@@ -11,7 +11,7 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script defer src="firebase-client.js"></script><script defer src="account.js"></script>
     <script defer src="ui-kit/components.js"></script><script defer src="shell.js"></script>
-    <script defer src="portfolio.js"></script>
+    <script defer src="member.js"></script><script defer src="portfolio.js"></script>
     <script defer src="workspace.js"></script>
   <link rel="stylesheet" href="ui-kit/components.css">
 <link rel="stylesheet" href="saas.css">
@@ -66,10 +66,11 @@
       </div>
       <div id="workspace" hidden>
         <section class="notebook-heading">
+          <img hidden id="avatar" alt="Your profile photo" width="96" height="96">
           <h1 id="display-name">My profile</h1>
           <p id="profile-headline"></p>
             <p id="bio"></p>
-            <a class="action" href="#profile-details">Edit profile</a>
+            <a class="action" href="#profile-details">Edit profile</a> <a id="member-preview" hidden>View public profile</a>
         </section>
         <div class="grid profile-grid">
           <section class="card portfolio-panel">
@@ -84,7 +85,7 @@
           </section>
           <section class="card">
             <h2>Profile photo</h2>
-            <img hidden id="avatar" alt="Your profile photo" width="96" height="96">
+            
             <label>
               Change photo (up to 400 KB)
               <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp">
@@ -97,7 +98,13 @@
           </section>
           <section class="card details-panel">
             <h2 id="profile-details">Profile details</h2>
+            <label>Import résumé (PDF or text, up to 700 KB)
+              <input id="resume-import" type="file" accept=".pdf,.txt">
+            </label>
+            <p id="import-status" role="status"></p>
             <form id="profile-form">
+              <p>Saving publishes your name, headline, photo, about, skills and achievements. Email and phone fields stay private.</p>
+              <label><input type="checkbox" id="publish-resume"> Share the full uploaded résumé with anyone, including its contact details</label>
               <label>
                 Name
                 <input name="name" type="text" maxlength="300">

@@ -156,3 +156,37 @@ html{scrollbar-color:var(--edge) var(--canvas)}
 }
 @media print{body{padding:0}.masthead,.workspace-toolbar,.workspace-toast,.skip-link{display:none}}
 .route-crumb a{color:inherit;text-decoration:none;padding-block:.5rem}.route-crumb a:hover,.route-crumb a:focus-visible{text-decoration:underline}@media(max-width:36rem){.route-crumb>svg{display:block}.route-crumb{gap:.3rem}}
+/* Shared spacing for stacked form sections and responsive card content. */
+.card > form + h2,.card > form + section {margin-block-start:1.75rem;padding-block-start:1.5rem;border-top:1px solid var(--edge)}
+.card,.grid > *,form,label,.bubble {min-width:0}
+.card :is(input:not([type=checkbox]),textarea,select){max-width:100%;box-sizing:border-box}
+.card :is(p,a),.bubble{overflow-wrap:anywhere}
+.card .row{align-items:center;flex-wrap:wrap;gap:.6rem}
+body[data-page=account] .card{max-width:38rem;margin-inline:auto;padding:clamp(1.25rem,4vw,2.5rem)}
+body[data-page=account] .notebook-heading{max-width:38rem;margin-inline:auto}
+#member-card,.profile-grid .card{align-self:start}
+#member-card{max-width:52rem;padding:clamp(1.5rem,4vw,3rem);border-top:4px solid var(--blue)}
+#member-card h2:not(:first-child){margin-block-start:1.6rem}
+#member-card p{white-space:pre-line}
+.member-photo,#avatar{width:5rem;height:5rem;object-fit:cover;border-radius:50%}
+#feed article{padding:1.25rem 0;border-bottom:1px solid var(--edge)}
+#feed article img{display:block;max-height:32rem;object-fit:contain;border-radius:.75rem;margin-block:.75rem}
+.post-author,.message-byline a{font-weight:650;color:var(--ink);text-underline-offset:.2em}
+.comment-form{display:flex;align-items:baseline;gap:.5rem}.comment-form input{flex:1}
+.message-avatar{text-decoration:none}.message-byline a:hover,.post-author:hover{text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+ main.shell{animation:workspace-in .24s ease-out both}
+ .card :is(button,a),.message-avatar{transition:background-color .18s,color .18s,transform .18s}
+ .card button:active,.message-avatar:active{transform:translateY(1px)}
+ @keyframes workspace-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+
+body[data-page=profile] #workspace>.notebook-heading,body[data-page=member] .notebook-heading{
+  display:block;border:1px solid var(--edge);border-top:.4rem solid var(--blue);border-radius:1rem;
+  background:var(--surface);padding:clamp(1.25rem,4vw,3rem);margin-bottom:1.25rem
+}
+#profile-headline{font-size:1.15rem;font-weight:600}
+#bio{white-space:pre-line;max-width:65ch}
+#member-preview{margin-inline-start:1rem}
+#avatar:not([hidden]){display:block;margin-block-end:1rem}
+body[data-page=member] main{max-width:52rem}

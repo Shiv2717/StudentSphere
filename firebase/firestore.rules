@@ -14,6 +14,20 @@ service cloud.firestore {
         && event.description is string && event.description.size() <= 2000
         && event.tags is list && event.tags.size() <= 16;
     }
+    match /members/{uid} {
+      allow get: if true;
+      allow create, update: if ownsWorkspace(uid)
+        && request.resource.data.keys().hasOnly(['name','headline','about','skills','achievements','photo','resumePublished'])
+        && request.resource.data.name is string && request.resource.data.resumePublished is bool;
+      match /files/resume {
+        allow get: if get(/databases/$(database)/documents/members/$(uid)).data.resumePublished == true;
+        allow create, update: if ownsWorkspace(uid)
+          && request.resource.data.keys().hasOnly(['bytes','type'])
+          && request.resource.data.type in ['application/pdf','text/plain']
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 716800;
+        allow delete: if ownsWorkspace(uid);
+      }
+    }
     match /students/{uid} {
       allow read, write: if ownsWorkspace(uid);
       match /{collection}/{record} {

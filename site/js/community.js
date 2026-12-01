@@ -45,7 +45,7 @@ compose.onsubmit = async event => {
     const tags = [...new Set([...(project?.tags || []),project?.skill || '',...compose.elements.tags.value.split(',')]
       .map(tag => tag.trim().toLowerCase()).filter(Boolean))];
     const recruiting = compose.elements.recruiting.checked || compose.elements.purpose.value === 'Find a teammate';
-    await posts.push({tags,recruiting,content,purpose:compose.elements.purpose.value,authorUid:member.uid,
+    await posts.push({tags,recruiting,content,purpose:compose.elements.purpose.value,authorUid:member.uid,authorName:(await studentRecord(member.uid).get()).data()?.name || member.displayName || 'Student',
       project:project ? {title:project.title,url:project.url || ''} : null,
       imageUrl:await readImage(compose.elements.image.files[0]),likes:0});
     compose.reset();
@@ -108,6 +108,12 @@ function renderFeed() {
     if ((teammateFilter.checked && !recruiting) || (skill && !tags.some(tag => tag.toLowerCase().includes(skill)))) return;
     const row = document.createElement('article');
     const heading = textNode('h3',post.purpose || 'Campus update');
+    if (post.authorUid) {
+      const author = textNode('a',post.authorName || 'Student profile');
+      author.className = 'post-author';
+      author.href = 'member.html?id=' + encodeURIComponent(post.authorUid);
+      row.append(author);
+    }
     row.append(heading,textNode('p',post.content));
     if (tags.length) row.append(textNode('p',tags.join(' · ')));
     if (recruiting && post.purpose !== 'Find a teammate') row.append(textNode('p','Looking for teammates'));
@@ -127,12 +133,39 @@ function renderFeed() {
       row.append(img);
     }
     const reactions = Object.keys(post.reactions || {}).length;
-    row.append(action('Like (' + ((Number(post.likes) || 0) + reactions) + ')',() => child.ref.child('reactions').child(member.uid).set(true)));
-    row.append(action('Comment',async () => {
-      const content = prompt('Write a comment')?.trim();
-      if (content) await child.ref.child('comments').push(content);
-    }));
-    for (const comment of Object.values(post.comments || {})) row.append(textNode('p',comment));
+    const liked = !!post.reactions?.[member?.uid];
+    const like = action((liked ? 'Unlike' : 'Like') + ' (' + ((Number(post.likes) || 0) + reactions) + ')',
+      () => child.ref.child('reactions').child(member.uid).set(liked ? null : true));
+    like.setAttribute('aria-pressed',String(liked));
+    row.append(like);
+    for (const comment of Object.values(post.comments || {})) {
+      const line = textNode('p','');
+      if (typeof comment === 'string') line.textContent = comment;
+      else if (comment?.uid) {
+        const author = textNode('a',comment.author || 'Student');
+        author.href = 'member.html?id=' + encodeURIComponent(comment.uid);
+        line.append(author, ' · ', String(comment.text || ''));
+      }
+      row.append(line);
+    }
+    if (member) {
+      const form = document.createElement('form');
+      form.className = 'comment-form';
+      const input = document.createElement('input');
+      input.required = true; input.maxLength = 3000;
+      input.placeholder = 'Write a comment'; input.setAttribute('aria-label','Write a comment');
+      const send = textNode('button','Comment');
+      form.append(input,send);
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        send.disabled = true;
+        try {
+          await child.ref.child('comments').push({uid:member.uid,author:member.displayName || 'Student',text:input.value.trim()});
+        } catch (error) { report(error); } finally { send.disabled = false; }
+      };
+      row.append(form);
+    }
     rows.unshift(row);
   });
   feed.replaceChildren(...(rows.length ? rows : [textNode('p',skill || teammateFilter.checked ? 'No matching posts.' : 'No posts yet.')]));

@@ -191,6 +191,9 @@ function render() {
     fillList('history', projects, projectRow, 'Log a project to start your history.');
   } else if (page === 'profile') {
     renderPortfolioSettings();
+    const preview = byId('member-preview');
+    preview.hidden = !profile.publicProfile;
+    preview.href = 'member.html?id=' + encodeURIComponent(account.uid);
     byId('display-name').textContent = profile.name || account.displayName || 'Your profile';
     const avatar = byId('avatar');
     avatar.hidden = !profile.photo;
@@ -222,7 +225,7 @@ bindForm('project-form', async ({title,reflection,url,goalId,onProfile,onResume}
   const goal = goals.find(g => g.id === goalId);
   await student.collection('projects').add({title,reflection,url,goalId,skill:goal?.skill || '',onProfile:!!onProfile,onResume:!!onResume,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 });
-bindForm('profile-form', values => student.set(values,{merge:true}));
+bindForm('profile-form', async values => { await saveMember(values); byId('display-name').scrollIntoView({block:'center'}); });
 
 let initializedUid;
 accountAuth.onAuthStateChanged(user => {
@@ -262,6 +265,7 @@ accountAuth.onAuthStateChanged(user => {
     profile = snapshot.data() || {};
     const form = byId('profile-form');
     if (form && !ready.has('profile')) {
+      byId('publish-resume').checked = !!profile.resumePublished;
       for (const field of form.querySelectorAll('[name]')) field.value = profile[field.name] || (field.name === 'email' ? user.email || '' : '');
     }
     loaded('profile');
