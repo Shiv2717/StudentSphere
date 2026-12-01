@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const config = {};
 for (const [field, variable] of Object.entries({
@@ -11,12 +11,13 @@ for (const [field, variable] of Object.entries({
   if (!value) throw new Error('Missing environment variable ' + variable);
   config[field] = value;
 }
-mkdirSync('dist', { recursive: true });
-for (const entry of readdirSync('.', { withFileTypes: true })) {
-  if (entry.isFile() && /\.(html|js|css)$/.test(entry.name) && entry.name !== 'firebase-client.js') {
-    cpSync(entry.name, 'dist/' + entry.name);
-  }
+const output = process.argv[2] || 'dist';
+mkdirSync(output, { recursive: true });
+// Keep the published URLs stable while grouping source files by purpose.
+for (const directory of ['pages', 'js', 'css', 'public']) {
+  cpSync('site/' + directory, output, { recursive: true });
 }
-for (const file of ['robots.txt', 'sitemap.xml']) cpSync(file, 'dist/' + file);
-for (const directory of ['assets', 'ui-kit']) cpSync(directory, 'dist/' + directory, { recursive: true });
-writeFileSync('dist/firebase-client.js', 'window.studentFirebaseConfig = ' + JSON.stringify(config) + ';\n');
+for (const directory of ['assets', 'ui-kit']) {
+  cpSync('site/' + directory, output + '/' + directory, { recursive: true });
+}
+writeFileSync(output + '/firebase-client.js', 'window.studentFirebaseConfig = ' + JSON.stringify(config) + ';\n');

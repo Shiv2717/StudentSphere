@@ -2,6 +2,14 @@
 
 StudentSphere connects skill goals, project history and résumé building. Students can select logged projects for their profile, edit the wording for a résumé, or attach a project to a community post. Signed-in calendars sync across devices. The planner imports earlier account-specific events on each device and keeps guest calendars local.
 
+## Repository layout
+
+- `site/pages/`, `site/js/`, and `site/css/` contain the application pages, scripts, and styles.
+- `site/assets/` holds images and fonts. Shared UI components and their licenses live in `site/ui-kit/`.
+- `site/public/` holds the sitemap, crawler directives, and Search Console verification file.
+- `firebase/` contains database access rules. The Firebase CLI reads their paths from `firebase.json`.
+- `scripts/`, `tests/`, and `docs/` contain the build, browser regression suite, and project documentation.
+
 ## Run locally
 
 Set FIREBASE_WEB_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_AUTH_DOMAIN and FIREBASE_DATABASE_URL in your local environment. Run `node scripts/build.mjs`, then serve the generated site with `python -m http.server 8000 --bind 127.0.0.1 --directory dist`. The frontend uses Firebase Authentication, Cloud Firestore and Realtime Database. The résumé editor downloads its PDF libraries from cdnjs.
@@ -10,7 +18,7 @@ The [local site](http://127.0.0.1:8000/) uses the configured production Firebase
 
 ## Browser regression
 
-With Chrome, Python Playwright, Java 21 and the Firebase CLI available, run the two-student workflow against an isolated emulator project:
+With Node.js, Chrome, Python Playwright, Java 21 and the Firebase CLI available, run the two-student workflow against an isolated emulator project:
 
 ```sh
 firebase emulators:exec --project demo-studentsphere --only "auth,firestore,database" "python tests/student_journey.py"

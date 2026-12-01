@@ -2,8 +2,7 @@
 .impeccable/
 tests/
 firebase.json
-firestore.rules
-database.rules.json
+firebase/
 *-debug.log
 .env
 .env.*

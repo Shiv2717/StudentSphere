@@ -1,4 +1,6 @@
 """Browser regression against the local demo-studentsphere Firebase emulators."""
+import os
+import subprocess
 from datetime import date
 from uuid import uuid4
 from functools import partial
@@ -15,7 +17,7 @@ DEMO_CONFIG = """window.studentFirebaseConfig = {
     databaseURL: 'https://demo-studentsphere-default-rtdb.firebaseio.com'
 };"""
 AUTH_LINE = 'const accountAuth = accountApp.auth();'
-TEST_ACCOUNT = (ROOT / 'account.js').read_text(encoding='utf-8').replace(AUTH_LINE, AUTH_LINE + """
+TEST_ACCOUNT = (ROOT / 'site/js/account.js').read_text(encoding='utf-8').replace(AUTH_LINE, AUTH_LINE + """
 accountAuth.useEmulator('http://127.0.0.1:9099');
 if (accountApp.firestore) accountApp.firestore().useEmulator('127.0.0.1',8080);
 if (accountApp.database) accountApp.database().useEmulator('127.0.0.1',9000);
@@ -44,8 +46,8 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-def run():
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=ROOT))
+def run(site_directory):
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=site_directory))
     Thread(target=server.serve_forever, daemon=True).start()
     base = f'http://127.0.0.1:{server.server_port}/'
     with sync_playwright() as playwright:
@@ -233,4 +235,10 @@ def run():
     server.shutdown()
 
 if __name__ == '__main__':
-    run()
+    with TemporaryDirectory() as site_directory:
+        env = dict(os.environ, FIREBASE_WEB_API_KEY='emulator-only-key',
+                   FIREBASE_PROJECT_ID='demo-studentsphere',
+                   FIREBASE_AUTH_DOMAIN='demo-studentsphere.firebaseapp.com',
+                   FIREBASE_DATABASE_URL='https://demo-studentsphere-default-rtdb.firebaseio.com')
+        subprocess.run(['node', 'scripts/build.mjs', site_directory], cwd=ROOT, env=env, check=True)
+        run(site_directory)
