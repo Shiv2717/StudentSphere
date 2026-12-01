@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://student-sphere-six.vercel.app/sitemap.xml

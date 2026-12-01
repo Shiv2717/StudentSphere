@@ -1,5 +1,13 @@
 {
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/", "destination": "/welcome.html" }]
+  "routes": [
+    {
+      "src": "^/$",
+      "dest": "/welcome.html"
+    },
+    {
+      "handle": "filesystem"
+    }
+  ]
 }

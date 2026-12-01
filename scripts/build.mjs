@@ -17,5 +17,6 @@ for (const entry of readdirSync('.', { withFileTypes: true })) {
     cpSync(entry.name, 'dist/' + entry.name);
   }
 }
+for (const file of ['robots.txt', 'sitemap.xml']) cpSync(file, 'dist/' + file);
 for (const directory of ['assets', 'ui-kit']) cpSync(directory, 'dist/' + directory, { recursive: true });
 writeFileSync('dist/firebase-client.js', 'window.studentFirebaseConfig = ' + JSON.stringify(config) + ';\n');
