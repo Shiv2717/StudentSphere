@@ -21,6 +21,9 @@ function showPortfolio(container, portfolio) {
   }
 }
 
+let publishedToken;
+let savedPublication;
+let cancelPublication;
 let portfolioChoices;
 let selectionDirty = false;
 function renderPortfolioSettings() {
@@ -48,6 +51,25 @@ function renderPortfolioSettings() {
   };
   showPortfolio(byId('portfolio-preview'),publication);
   const token = profile.portfolioToken;
+  if (publishedToken !== token) {
+    cancelPublication?.();
+    publishedToken = token;
+    savedPublication = null;
+    if (token) cancelPublication = accountApp.firestore().collection('portfolios').doc(token).onSnapshot(snap => {
+      if (publishedToken !== token) return;
+      savedPublication = snap.data();
+      renderPortfolioSettings();
+    },error => { byId('portfolio-status').textContent = error.message; });
+  }
+  const updated = profile.portfolioPublishedAt?.toDate();
+  const sameProject = (p,q) => p.title === q?.title && p.summary === q.summary && p.url === q.url && JSON.stringify(p.tags) === JSON.stringify(q.tags);
+  const matches = savedPublication && publication.name === savedPublication.name
+    && publication.projects.length === savedPublication.projects.length
+    && publication.projects.every((p,i) => sameProject(p,savedPublication.projects[i]));
+  byId('portfolio-status').textContent = !token ? 'Private draft' : [
+    updated ? 'Published ' + updated.toLocaleString() : 'Published',
+    savedPublication ? (matches ? 'Up to date' : 'Changes awaiting publication') : ''
+  ].filter(Boolean).join(' · ');
   const publicLink = byId('published-link');
   publicLink.hidden = !token;
   const copy = byId('copy-portfolio');
@@ -79,12 +101,15 @@ function renderPortfolioSettings() {
       const latest = (await tx.get(student)).data() || {};
       if ((latest.portfolioToken || null) !== (token || null)) throw Error('The portfolio link changed in another window. Review it and try again.');
       const ref = db.collection('portfolios').doc(nextToken);
+      if (latest.publicProfile) tx.update(db.collection('members').doc(account.uid),{
+        portfolioToken:revoking ? firebase.firestore.FieldValue.delete() : nextToken
+      });
       if (revoking) {
         tx.delete(ref);
         tx.set(student,{portfolioToken:firebase.firestore.FieldValue.delete()},{merge:true});
       } else {
         tx.set(ref,{...publication,owner:account.uid});
-        tx.set(student,{portfolioToken:nextToken,portfolioSelection:selected.map(p => p.id)},{merge:true});
+        tx.set(student,{portfolioToken:nextToken,portfolioPublishedAt:firebase.firestore.FieldValue.serverTimestamp(),portfolioSelection:selected.map(p => p.id)},{merge:true});
       }
     });
     selectionDirty = false;

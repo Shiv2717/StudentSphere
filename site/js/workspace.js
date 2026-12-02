@@ -53,6 +53,8 @@ function projectRow(project) {
   if (/^https?:\/\//i.test(project.url || '')) details.append(link('Open project', project.url));
   row.append(details);
   if (page === 'work') {
+    const uses = [project.onProfile && 'Featured on profile',profile.portfolioToken && profile.portfolioSelection?.includes(project.id) && 'In published portfolio',project.onResume && 'Included in résumé'].filter(Boolean);
+    details.append(element('small',uses.join(' · ') || 'Private project'));
     const controls = element('div', '', 'project-options');
     for (const [key, label] of [['onProfile','Show on profile'], ['onResume','Include in résumé']]) {
       const field = element('label', '');
@@ -157,15 +159,15 @@ function render() {
     ...goals.map(g => ({label:g.target,description:'Goal · ' + g.skill,href:'skill-tracker.html#goals'})),
     ...projects.map(p => ({label:p.title,description:'Project · ' + (p.skill || 'Independent work'),href:'skill-tracker.html#history'}))
   ];
-  const active = goals.filter(goal => !goal.completed);
+  const active = goals.filter(goal => !goal.completed).sort((a,b) => a.deadline.localeCompare(b.deadline));
   if (page === 'home') {
     renderActivity();
     byId('goal-count').textContent = active.length;
     byId('project-count').textContent = projects.length;
-    byId('focus').textContent = active[0]?.target || 'Choose your first skill goal';
-    byId('focus-detail').textContent = active[0] ? active[0].skill + ' · Due ' + active[0].deadline : 'Pick a skill and describe what you want to build.';
-    byId('next-action').textContent = active.length ? 'Log progress' : 'Create a goal';
-    byId('next-action').href = active.length ? 'skill-tracker.html#log' : 'skill-tracker.html#goal';
+    byId('focus').textContent = active[0]?.target || (projects.length ? projects[0].title : 'Choose your first skill goal');
+    byId('focus-detail').textContent = active[0] ? active[0].skill + ' · Due ' + active[0].deadline : (projects.length ? 'Continue your latest project or record a milestone.' : 'Pick a skill and describe what you want to build.');
+    byId('next-action').textContent = active.length ? 'Log progress' : projects.length ? 'Open project history' : 'Create a goal';
+    byId('next-action').href = active.length ? 'skill-tracker.html#log' : projects.length ? 'skill-tracker.html#history' : 'skill-tracker.html#goal';
     fillList('recent', projects.slice(0,1), projectRow, 'Your latest project will appear here.');
     const today = new Date();
     today.setHours(0,0,0,0);
@@ -227,7 +229,14 @@ bindForm('project-form', async ({title,reflection,url,goalId,onProfile,onResume}
   const goal = goals.find(g => g.id === goalId);
   await student.collection('projects').add({title,reflection,url,goalId,skill:goal?.skill || '',onProfile:!!onProfile,onResume:!!onResume,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 });
-bindForm('profile-form', async (values,mode) => { await saveMember(values,mode); byId('display-name').scrollIntoView({block:'center'}); });
+document.querySelectorAll('a[href="#profile-details"]').forEach(anchor => {
+  anchor.onclick = () => { byId('profile-editor').open = true; };
+});
+bindForm('profile-form', async (values,mode) => {
+  await saveMember(values,mode);
+  byId('profile-editor').open = false;
+  byId('display-name').scrollIntoView({block:'center'});
+});
 
 let initializedUid;
 accountAuth.onAuthStateChanged(user => {
@@ -267,6 +276,7 @@ accountAuth.onAuthStateChanged(user => {
     profile = snapshot.data() || {};
     const form = byId('profile-form');
     if (form && !ready.has('profile')) {
+      byId('profile-editor').open = !profile.name || location.hash === '#profile-details';
       byId('publish-resume').checked = !!profile.resumePublished;
       for (const field of form.querySelectorAll('[name]')) field.value = profile[field.name] || (field.name === 'email' ? user.email || '' : '');
     }

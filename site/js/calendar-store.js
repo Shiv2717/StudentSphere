@@ -2,8 +2,7 @@ function calendarDateKey(date) {
   return [String(date.getFullYear()).padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
 
-async function importDeviceEvents(student) {
-  const key = 'events:' + student.id;
+async function importDeviceEvents(student,key = 'events:' + student.id) {
   const raw = localStorage.getItem(key);
   if (!raw) return;
   const events = JSON.parse(raw);

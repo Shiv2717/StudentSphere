@@ -67,7 +67,7 @@ eventForm.onsubmit = async event => {
   try {
     if (await changeEvent(editingId,{title,date:fields.date.value,description:fields.description.value.trim(),tags})) {
       editor.close();
-      document.getElementById('calendar-status').textContent = 'Event saved.';
+      document.getElementById('calendar-status').textContent = cloudEvents ? 'Saved to account' : 'Saved on this device';
     }
   } finally { submit.disabled = false; }
 };
@@ -280,9 +280,18 @@ accountAuth.onAuthStateChanged(async user => {
   }
   const student = studentRecord(user.uid);
   cloudEvents = student.collection('events');
-  status.textContent = 'Account calendar';
+  status.textContent = 'Syncing calendar…';
   init();
-  cloudEvents.onSnapshot(snapshot => {
+  const importButton = document.getElementById('import-guest');
+  importButton.hidden = !(JSON.parse(localStorage.getItem('events') || '[]').length);
+  importButton.onclick = async () => {
+    importButton.disabled = true;
+    try { await importDeviceEvents(student,'events'); importButton.hidden = true; }
+    catch (error) { status.textContent = error.message; }
+    finally { importButton.disabled = false; }
+  };
+  cloudEvents.onSnapshot({includeMetadataChanges:true},snapshot => {
+    status.textContent = snapshot.metadata.hasPendingWrites ? 'Syncing…' : snapshot.metadata.fromCache ? 'Showing cached calendar' : 'Saved to account';
     events = snapshot.docs.map(doc => ({...doc.data(),id:doc.id}));
     redraw();
   }, error => {status.textContent = error.message;});

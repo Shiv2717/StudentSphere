@@ -1,4 +1,16 @@
 const loginForm = document.getElementById('signin');
+const modeButton = document.getElementById('switch-mode');
+modeButton.onclick = () => {
+  const submit = loginForm.querySelector('[type=submit]');
+  const create = submit.value !== 'create';
+  submit.value = create ? 'create' : 'login';
+  submit.textContent = create ? 'Create account' : 'Sign in';
+  loginForm.elements.password.autocomplete = create ? 'new-password' : 'current-password';
+  document.getElementById('email-mode').textContent = create ? 'Create a StudentSphere account' : 'Sign in with email';
+  document.getElementById('reset-password').hidden = create;
+  modeButton.textContent = create ? 'Already registered? Sign in' : 'Create an account instead';
+  loginForm.elements.email.focus();
+};
 async function authenticate(action) {
   const buttons = document.querySelectorAll('#signin button, #google');
   buttons.forEach(button => button.disabled = true);

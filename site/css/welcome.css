@@ -28,3 +28,7 @@ footer{border-top:1px solid #d3dcd6;margin-top:2.5rem;padding-block:1.5rem}
  .entry:before{background:#386e51}.hero,footer{border-color:#35473e}
 }
 @media(prefers-reduced-motion:no-preference){.tools a{transition:transform .18s,border-color .18s}.tools a:hover{transform:translateY(-2px);border-color:#6e8d79}}
+.project-example{padding:2rem 0;border-bottom:1px solid #a7b5a9}
+.project-example ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:1.5rem;padding-left:1.5rem}
+.project-example li{padding-inline-start:.35rem}.project-example li::marker{font-variant-numeric:tabular-nums}
+.project-example p{margin:.3rem 0}

@@ -253,3 +253,7 @@ main.shell,.module-view{scroll-margin-top:5rem}
   .resume-heading #export-status {grid-column:2}
 }
 @media(prefers-reduced-motion:no-preference){html:focus-within{scroll-behavior:auto}.ui-section-nav a{transition:color .14s,background-color .14s}}
+.channel-list :is(select,input){max-width:100%;width:100%;margin-block:.4rem}
+.channel-list summary{padding-block:.6rem;cursor:pointer}
+.channel-list label{display:block}
+#switch-mode{margin-block:.8rem;background:transparent;color:var(--blue)}

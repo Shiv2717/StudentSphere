@@ -41,6 +41,25 @@
           }
         }
       }
+    },
+    "channels": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'",
+      "$room": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists() && newData.child('owner').val() === auth.uid",
+        ".validate": "newData.hasChildren(['owner','name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 48",
+        "$other": {
+          ".validate": "$other === 'owner' || $other === 'name'"
+        }
+      }
+    },
+    "channelMessages": {
+      "$room": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        "$message": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('channels').child($room).exists() && !data.exists() && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.child('message').isString() && newData.child('message').val().length <= 3000 && newData.child('username').isString()"
+        }
+      }
     }
   }
 }

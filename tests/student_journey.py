@@ -27,7 +27,8 @@ def create_student(page):
     email = f'student-{uuid4().hex}@example.test'
     page.get_by_label('Email',exact=True).fill(email)
     page.get_by_label('Password',exact=True).fill('temporary-test-password')
-    page.get_by_role('button',name='Create account').click()
+    page.get_by_role('button',name='Create an account instead').click()
+    page.get_by_role('button',name='Create account',exact=True).click()
     expect(page.locator('#workspace')).to_be_visible(timeout=20000)
     return email
 
@@ -97,6 +98,7 @@ def run(site_directory):
         page.get_by_role('button',name='Save profile').click()
         expect(page.locator('#status')).to_have_text('Saved.')
         expect(page.locator('#member-preview')).to_be_hidden()
+        page.get_by_role('link',name='Edit profile',exact=True).click()
         page.locator('#resume-import').set_input_files({'name':'student.txt','mimeType':'text/plain','buffer':b'Alex\nSkills: Python'})
         expect(page.get_by_label('Skills',exact=True)).to_have_value('Python')
         page.locator('#publish-resume').check()
@@ -135,7 +137,7 @@ def run(site_directory):
         expect(public_page.locator('#public-portfolio')).to_have_text('This portfolio is unavailable.')
         visitor.close()
         page.get_by_role('link',name='Home',exact=True).click()
-        expect(page.get_by_role('heading',name='Choose your first skill goal')).to_be_visible()
+        expect(page.locator('#focus').filter(has_text='Budget calculator')).to_be_visible()
         expect(page.locator('#activity-total')).to_have_text('2 updates')
         page.keyboard.press('Control+k')
         command = page.get_by_role('dialog')
@@ -155,12 +157,16 @@ def run(site_directory):
         expect(page.locator('#resume-projects')).to_have_text('Built an accessible budgeting tool.')
         for index in range(1,8):
             page.evaluate(f"selectTemplate('template{index}')")
+        page.locator('#projects').fill(('Campus accessibility research project: longitudinal mapping study. ' + 'Compared travel times and documented accessible paths across campus. '*4 + '\n')*18)
+        page.evaluate('updateResume()')
         with page.expect_download(timeout=45000) as download:
             page.get_by_role('button',name='Download PDF').click()
         with TemporaryDirectory() as tmp:
             pdf=Path(tmp)/'resume.pdf'
             download.value.save_as(pdf)
             assert pdf.read_bytes().startswith(b'%PDF-')
+            import re
+            assert len(re.findall(rb'/Type\s*/Page\b',pdf.read_bytes())) >= 2
         print('Verified PDF download',flush=True)
         page.goto(base+'Post.html')
         expect(page.locator('select[name=project] option').last).to_have_text('Budget calculator')
@@ -182,6 +188,18 @@ def run(site_directory):
         page.locator('#message-input').fill('Test message with <br> as text')
         page.get_by_role('button',name='Send',exact=True).click()
         expect(page.locator('#messages')).to_contain_text('Test message with <br> as text')
+        page.locator('#room-tools summary').click()
+        room_name = 'Study room '+uuid4().hex[:8]
+        page.get_by_label('Channel name').fill(room_name)
+        page.locator('#room-create button').click()
+        expect(page.locator('#message-input')).to_have_attribute('placeholder','Message '+room_name)
+        expect(page.locator('#messages')).not_to_contain_text('Test message with <br> as text')
+        page.locator('#message-input').fill('Channel-only message')
+        page.get_by_role('button',name='Send',exact=True).click()
+        expect(page.locator('#messages')).to_contain_text('Channel-only message')
+        page.locator('#room-picker').select_option('')
+        expect(page.locator('#messages')).to_contain_text('Test message with <br> as text')
+        expect(page.locator('#messages')).not_to_contain_text('Channel-only message')
         page.get_by_role('button',name='Exit',exact=True).click()
         expect(page.locator('#join-screen')).to_be_visible()
         page.goto(base+'event-planner.html')
@@ -229,6 +247,14 @@ def run(site_directory):
         page.goto(base)
         page.get_by_role('button',name='Sign out').click()
         expect(page).to_have_url(base+'login.html')
+        page.goto(base+'event-planner.html')
+        page.get_by_role('button',name='New event').click()
+        guest_form = page.get_by_role('dialog',name='New event')
+        guest_form.get_by_label('Title').fill('Guest study session')
+        guest_form.get_by_label('Date').fill('2099-05-12')
+        guest_form.get_by_role('button',name='Save event').click()
+        expect(page.locator('#calendar-status')).to_contain_text('Saved on this device')
+        page.goto(base+'login.html')
         create_student(page)
         denied = page.evaluate("""async uid => {
           try { await studentRecord(uid).get(); return false; }
@@ -242,6 +268,20 @@ def run(site_directory):
         assert write_denied, 'Student B must not edit Student A’s profile'
         expect(page.locator('#project-count')).to_have_text('0')
         expect(page.locator('#recent')).not_to_contain_text('Budget calculator')
+        page.goto(base+'event-planner.html')
+        page.locator('#import-guest').click()
+        expect(page.locator('#upcomingEventsList')).to_contain_text('Guest study session')
+        expect(page.locator('#calendar-status')).to_contain_text('Saved to account')
+        page.goto(base+'chat.html')
+        page.locator('#room-picker').select_option(label=room_name)
+        page.locator('#username').fill('Second student')
+        page.get_by_role('button',name='Join',exact=True).click()
+        expect(page.locator('#messages')).to_contain_text('Channel-only message')
+        page.locator('#message-input').fill('Reply from second student')
+        page.get_by_role('button',name='Send',exact=True).click()
+        expect(page.locator('#messages')).to_contain_text('Reply from second student')
+        page.locator('#room-picker').select_option('')
+        expect(page.locator('#messages')).not_to_contain_text('Reply from second student')
         assert not errors, errors
         print('Passed portfolio publishing and revocation, project editing and milestones, community filters, cross-device calendar, account isolation and résumé export.',flush=True)
         browser.close()

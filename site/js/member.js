@@ -85,7 +85,7 @@ async function saveMember(values,mode) {
   }
   if (!share && profile.resumePublished) batch.delete(ref.collection('files').doc('resume'));
   const {name,headline,about,skills,achievements} = values;
-  batch.set(ref,{name:name || account.displayName || 'Student',headline,about,skills,achievements,photo:profile.photo || '',resumePublished:share});
+  batch.set(ref,{name:name || account.displayName || 'Student',headline,about,skills,achievements,photo:profile.photo || '',resumePublished:share,...(profile.portfolioToken ? {portfolioToken:profile.portfolioToken} : {})});
   batch.set(student,{...values,publicProfile:true,resumePublished:share},{merge:true});
   await batch.commit();
 }
@@ -108,6 +108,12 @@ async function showMember(container) {
     const title = document.createElement('h2'); title.textContent = label;
     const text = document.createElement('p'); text.textContent = value;
     container.append(title,text);
+  }
+  if (member.portfolioToken) {
+    const work = document.createElement('a');
+    work.textContent = 'View published projects';
+    work.href = 'portfolio.html?id=' + encodeURIComponent(member.portfolioToken);
+    container.append(work);
   }
   if (member.resumePublished) {
     const button = document.createElement('button'); button.textContent = 'Download résumé';

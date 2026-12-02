@@ -59,6 +59,7 @@
     const form = document.getElementById('feedbackForm');
     const formMessage = document.getElementById('formMessage');
 
+    const sourcePage = document.referrer && new URL(document.referrer).origin === location.origin ? new URL(document.referrer).pathname.split('/').pop() : '';
     const fromNotes = new URLSearchParams(location.search).get('from') === 'notes';
     if (fromNotes) document.getElementById('category').value = 'Notes link';
     form.addEventListener('submit', async (e) => {
@@ -79,7 +80,7 @@
         await db.collection('feedback').add({
           name,
           email,
-          message: ('[' + document.getElementById('category').value + (fromNotes ? ' · Campus notes' : '') + '] ' + message).slice(0,10000),
+          message: ('[' + document.getElementById('category').value + (fromNotes ? ' · Campus notes' : sourcePage ? ' · '+sourcePage : '') + '] ' + message).slice(0,10000),
           timestamp: new Date()
         });
 

@@ -18,7 +18,7 @@ service cloud.firestore {
       allow delete: if ownsWorkspace(uid);
       allow get: if true;
       allow create, update: if ownsWorkspace(uid)
-        && request.resource.data.keys().hasOnly(['name','headline','about','skills','achievements','photo','resumePublished'])
+        && request.resource.data.keys().hasOnly(['name','headline','about','skills','achievements','photo','resumePublished','portfolioToken'])
         && request.resource.data.name is string && request.resource.data.resumePublished is bool;
       match /files/resume {
         allow get: if get(/databases/$(database)/documents/members/$(uid)).data.resumePublished == true;

@@ -36,7 +36,12 @@
     <div class="channel-layout">
       <aside class="channel-list" aria-label="Channel directory">
         <h2>Channels</h2>
-        <div class="channel-current"><span aria-hidden="true">#</span> Campus chat</div>
+        <label for="room-picker">Conversation</label>
+        <select id="room-picker"><option value="">Campus chat</option></select>
+        <details hidden id="room-tools"><summary>Create channel</summary>
+          <form id="room-create"><label>Channel name<input name="room" required maxlength="48"></label>
+            <button>Create channel</button></form>
+        </details>
         <a href="Post.html">Community board</a>
       </aside>
       <section class="channel-panel" aria-label="Campus chat room">
@@ -85,9 +90,50 @@
     let messages;
     const chatStatus = document.getElementById('chat-status');
     const report = error => { chatStatus.textContent = error.message; };
+    const picker = document.getElementById('room-picker');
+    const rooms = db.ref('channels');
+    const roomMessages = () => picker.value ? db.ref('channelMessages').child(picker.value) : db.ref('messages');
+    function listenToRoom() {
+      messages?.off();
+      messagesDiv.replaceChildren();
+      latest.hidden = true;
+      messages = roomMessages().limitToLast(100);
+      messages.on('child_added',snap => displayMessage(snap.val()),report);
+    }
+    function selectRoom() {
+      const name = picker.selectedOptions[0].textContent;
+      document.querySelectorAll('.channel-head strong').forEach(node => node.textContent = '# ' + name);
+      messageInput.placeholder = 'Message ' + name;
+      messageInput.value = '';
+      if (chatScreen.classList.contains('active')) listenToRoom();
+    }
+    picker.onchange = selectRoom;
+    function addRoom(snap) {
+      if (!Array.from(picker.options).some(option => option.value === snap.key))
+        picker.add(new Option(snap.child('name').val(),snap.key));
+    }
+    document.getElementById('room-create').onsubmit = async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const name = form.elements.room.value.trim();
+      if (!name) return;
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+      try {
+        const ref = rooms.push();
+        await ref.set({name,owner:accountAuth.currentUser.uid});
+        if (!Array.from(picker.options).some(option => option.value === ref.key)) picker.add(new Option(name,ref.key));
+        picker.value = ref.key; selectRoom(); form.reset();
+        document.getElementById('room-tools').open = false;
+        chatStatus.textContent = 'Channel created.';
+      } catch (error) { report(error); } finally { btn.disabled = false; }
+    };
     accountAuth.onAuthStateChanged(user => {
       if (participant && participant.parent.key !== user?.uid) { location.reload(); return; }
       joinBtn.disabled = !user || user.isAnonymous;
+      document.getElementById('room-tools').hidden = joinBtn.disabled;
+      rooms.off('child_added',addRoom);
+      if (!joinBtn.disabled) rooms.on('child_added',addRoom,report);
       document.getElementById('chat-login').hidden = !joinBtn.disabled;
       document.getElementById('chat-entry').hidden = joinBtn.disabled;
     });
@@ -100,12 +146,11 @@
         participant = db.ref('participants').child(user.uid).push();
         await participant.onDisconnect().remove();
         await participant.set({username});
-        await db.ref('messages').push({uid:user.uid, username:'System',message:username + ' joined the conversation',type:'system',timestamp:Date.now()});
+        await roomMessages().push({uid:user.uid, username:'System',message:username + ' joined the conversation',type:'system',timestamp:Date.now()});
         joinScreen.classList.remove('active');
         chatScreen.classList.add('active');
         messageInput.focus();
-        messages = db.ref('messages').limitToLast(100);
-        messages.on('child_added', snap => displayMessage(snap.val()), report);
+        listenToRoom();
       } catch (error) { report(error); }
       finally { joinBtn.disabled = false; }
     };
@@ -114,7 +159,7 @@
       if (!message || sendBtn.disabled) return;
       sendBtn.disabled = true;
       try {
-        await db.ref('messages').push({uid:accountAuth.currentUser.uid,username,message,timestamp:Date.now()});
+        await roomMessages().push({uid:accountAuth.currentUser.uid,username,message,timestamp:Date.now()});
         if (messageInput.value.trim() === message) messageInput.value = '';
       } catch (error) { report(error); }
       finally { sendBtn.disabled = false; }
@@ -174,7 +219,7 @@
     exitBtn.onclick = async () => {
       try {
         await participant.remove();
-        await db.ref('messages').push({uid:accountAuth.currentUser.uid,username:'System',message:username+' left the conversation',type:'system',timestamp:Date.now()});
+        await roomMessages().push({uid:accountAuth.currentUser.uid,username:'System',message:username+' left the conversation',type:'system',timestamp:Date.now()});
         messages.off();
         messagesDiv.replaceChildren();
         usernameInput.value = messageInput.value = '';
