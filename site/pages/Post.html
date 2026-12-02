@@ -42,9 +42,9 @@
         <p>Ask for help, meet a collaborator, or share something you have built.</p>
         <a class="action" href="chat.html">Open chatroom</a>
         </section>
-      <div class="grid">
+      <nav class="ui-section-nav" aria-label="Community sections"><a href="#feed-heading">Read posts</a><a href="#compose-heading">Write a post</a></nav><div class="grid community-columns">
         <section class="card">
-          <h2>Write a post</h2>
+          <h2 id="compose-heading">Write a post</h2>
           <p id="guest">
             <a href="login.html?next=Post.html">Sign in to post</a>
           </p>
@@ -78,7 +78,7 @@
           <p role="status" id="status"></p>
         </section>
         <section class="card">
-          <h2>Campus feed</h2>
+          <h2 id="feed-heading">Campus feed</h2>
           <div class="discovery">
             <label>Filter by skill<input id="skill-filter" type="search" placeholder="Enter a skill"></label>
             <label><input id="teammate-filter" type="checkbox"> Looking for teammates only</label>

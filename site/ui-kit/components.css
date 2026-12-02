@@ -48,3 +48,14 @@ dialog.ui-command::backdrop{background:#101d18aa}
 .ui-command [role=option][aria-selected=true]{box-shadow:inset 3px 0 var(--blue);background:var(--active)}
 .ui-command-footer{background:var(--canvas)}
 .ui-kbd{font-variant-numeric:tabular-nums}
+
+.ui-section-nav {
+  display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;
+  margin:0 0 1.25rem;padding:.25rem;border-bottom:1px solid var(--edge);
+}
+.ui-section-nav a {
+  display:inline-flex;align-items:center;min-height:2.65rem;padding:.4rem .8rem;
+  border-radius:.4rem;font-size:.875rem;font-weight:600;color:var(--muted);text-decoration:none;
+}
+.ui-section-nav a:hover,.ui-section-nav a:focus-visible {background:var(--active);color:var(--blue)}
+@media(max-width:36rem){.ui-section-nav{gap:0}.ui-section-nav a{padding-inline:.5rem}}
