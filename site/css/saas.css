@@ -257,3 +257,14 @@ main.shell,.module-view{scroll-margin-top:5rem}
 .channel-list summary{padding-block:.6rem;cursor:pointer}
 .channel-list label{display:block}
 #switch-mode{margin-block:.8rem;background:transparent;color:var(--blue)}
+/* Keep the current goal and its next action visually distinct from the activity panels. */
+#workspace .goal-heading {
+  background:#193b30;color:#f2f5df;border:0;padding:clamp(1.4rem,3.5vw,3.25rem);
+}
+.goal-heading #focus {color:inherit;text-wrap:balance;line-height:1.08;letter-spacing:-.035em}
+.goal-heading #focus-detail,.goal-heading .overview-totals dt {color:#d3e1d3}
+.goal-heading #next-action {background:#e0edc2;color:#17392c;border-color:transparent}
+.goal-heading .overview-totals {gap:.55rem}
+.goal-heading .overview-totals>div {background:transparent;border:0;border-bottom:1px solid #51705e;border-radius:0;padding:.5rem 0}
+.goal-heading .overview-totals dd {color:#f2f5df}
+@media(max-width:48rem){.goal-heading .overview-totals{gap:1rem}.goal-heading .overview-totals>div{min-width:0;flex:1;gap:.5rem}}
